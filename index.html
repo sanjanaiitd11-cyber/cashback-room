@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cashback Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* VOICE: a shipped iOS fintech app; calm, exact about who holds your money and when.
+   IDEA: an iPhone 15 Pro running the app beside a reviewer's brief; one deep teal as the accent.
+   PICTURE: the live app; signature = the "money path" that shows where your rupees are right now.
+   COLOUR and TYPE: soft greys, one teal for money gained and primary actions; Roboto throughout.
+   LAYOUT: 393 x 852 device beside the brief, 16 pt margins, outlined cards, chip filters, docked bottom navigation. */
+    :root {
+      color-scheme: light dark;
+      --stage: light-dark(#e9ebef, #050505);
+      --bg: light-dark(#f2f2f7, #000);
+      --card: light-dark(#fff, #1c1c1e);
+      --fill: light-dark(#e9e9ee, #2c2c2e);
+      --sep: light-dark(#d1d1d6, #38383a);
+      --ink: light-dark(#000, #fff);
+      --ink2: light-dark(#6c6c70, #98989f);
+      --ink3: light-dark(#8e8e93, #8d8d93);
+      --acc: light-dark(#0e7490, #38c9de);
+      --accInk: light-dark(#fff, #03161b);
+      --g: light-dark(#0b6a83, #38c9de);
+      --gs: light-dark(#e1f2f6, #0c2a32);
+      --r: light-dark(#c4321a, #ff8a70);
+      --rs: light-dark(#fdece8, #3a1a12);
+      --a: light-dark(#8a5a00, #ffc85c);
+      --as: light-dark(#fff3d6, #2a2108);
+      --glass: light-dark(rgba(250, 250, 252, .72), rgba(30, 30, 32, .72));
+      --m1: light-dark(#c7c7cc, #48484a);
+      --m2: light-dark(#f0b443, #c8952e);
+      --m3: light-dark(#a78bfa, #7c5cd6)
+    }
+
+    :root[data-theme=light] {
+      color-scheme: light
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--stage);
+      color: var(--ink);
+      font: 16px/1.4 Roboto, Arial, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: inherit
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px;
+      border-radius: 10px
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap
+    }
+
+    .g {
+      color: var(--g)
+    }
+
+    .r {
+      color: var(--r)
+    }
+
+    .m {
+      color: var(--ink2)
+    }
+
+    /* stage */
+    .stage {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 56px;
+      padding: 32px
+    }
+
+    .brief {
+      max-width: 340px;
+      order: 2;
+      border-left: 3px solid var(--acc);
+      padding-left: 24px
+    }
+
+    .brief h1 {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      margin: 0 0 12px;
+      text-wrap: balance
+    }
+
+    .brief p {
+      color: var(--ink2);
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0 0 20px
+    }
+
+    .brief h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink2);
+      margin: 24px 0 8px
+    }
+
+    .brief ol {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink2)
+    }
+
+    .brief ol b {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .brief .fine {
+      font-size: 13px;
+      margin-top: 24px
+    }
+
+    .phone {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      border-radius: 56px;
+      background: var(--bg);
+      overflow: hidden;
+      flex: none;
+      box-shadow: 0 0 0 11px #1b1b1d, 0 0 0 13px #3a3a3e, 0 30px 80px rgba(0, 0, 0, .35)
+    }
+
+    .island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 36px;
+      border-radius: 20px;
+      background: #000;
+      z-index: 30
+    }
+
+    .status {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 32px 0 44px;
+      font-size: 17px;
+      font-weight: 600;
+      z-index: 25;
+      background: linear-gradient(var(--bg) 70%, transparent)
+    }
+
+    .status svg {
+      height: 12px
+    }
+
+    .homebar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--ink);
+      opacity: .85;
+      z-index: 30
+    }
+
+    .scroll {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 54px 0 0;
+      scrollbar-width: none
+    }
+
+    .scroll::-webkit-scrollbar {
+      display: none
+    }
+
+    @media (max-width:899px) {
+      .brief {
+        display: none
+      }
+    }
+
+    @media (max-width:520px) {
+      .stage {
+        padding: 0
+      }
+
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none
+      }
+
+      .island,
+      .status,
+      .homebar {
+        display: none
+      }
+
+      .scroll {
+        padding-top: max(12px, env(safe-area-inset-top))
+      }
+    }
+
+    /* page rhythm: 20 pt margins, 8 pt grid */
+    .page {
+      padding: 8px 16px 180px
+    }
+
+    .lt {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      margin: 4px 0 4px
+    }
+
+    .kicker {
+      font-size: 15px;
+      color: var(--ink2);
+      margin: 0
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      margin: 0 -8px
+    }
+
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--acc);
+      font-size: 17px;
+      min-height: 44px;
+      padding: 0 8px
+    }
+
+    .nav svg {
+      width: 13px;
+      height: 21px
+    }
+
+    .sec {
+      font-size: 14px;
+      color: var(--g);
+      letter-spacing: .01em;
+      margin: 24px 2px 8px;
+      font-weight: 700
+    }
+
+    .sech {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 28px 0 12px
+    }
+
+    .sech h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin: 0
+    }
+
+    .sech span {
+      font-size: 15px;
+      color: var(--ink2)
+    }
+
+    .group {
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--sep);
+      overflow: hidden
+    }
+
+    .pad {
+      padding: 16px
+    }
+
+    .foot {
+      font-size: 13px;
+      color: var(--ink2);
+      margin: 8px 4px 0;
+      line-height: 1.4
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 11px 16px;
+      position: relative;
+      width: 100%
+    }
+
+    .row+.row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      border-top: .5px solid var(--sep)
+    }
+
+    .row.ind+.row.ind::before {
+      left: 60px
+    }
+
+    .row .t {
+      flex: 1
+    }
+
+    .row .t small {
+      display: block;
+      font-size: 15px;
+      color: var(--ink2);
+      margin-top: 2px
+    }
+
+    .row .v {
+      color: var(--ink2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap
+    }
+
+    .row .v.b {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .chev {
+      width: 8px;
+      height: 14px;
+      color: var(--ink3);
+      flex: none
+    }
+
+    .check {
+      width: 18px;
+      height: 18px;
+      color: var(--acc);
+      flex: none
+    }
+
+    /* search + segmented */
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 48px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--sep);
+      padding: 0 16px;
+      margin-top: 16px
+    }
+
+    .search svg {
+      width: 17px;
+      height: 17px;
+      color: var(--ink2);
+      flex: none
+    }
+
+    .search input {
+      flex: 1;
+      border: 0;
+      background: none;
+      outline: none;
+      font-size: 17px;
+      height: 100%
+    }
+
+    .search input::placeholder {
+      color: var(--ink2)
+    }
+
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px
+    }
+
+    .seg button {
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 18px;
+      border: 1px solid var(--sep);
+      background: var(--card);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center
+    }
+
+    .seg button[aria-checked=true],
+    .seg button[aria-selected=true] {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: var(--accInk);
+      font-weight: 700
+    }
+
+    .seg button:disabled {
+      opacity: .35;
+      cursor: default
+    }
+
+    /* product grid */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px
+    }
+
+    .prod {
+      background: var(--card);
+      border: 1px solid var(--sep);
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      column-gap: 14px;
+      row-gap: 2px;
+      align-content: center;
+      align-items: center;
+      justify-items: start;
+      min-height: 100px;
+      transition: transform .15s
+    }
+
+    .prod .art {
+      grid-row: 1 / span 4;
+      width: 76px;
+      height: 76px;
+      margin: 0
+    }
+
+    .prod:active {
+      transform: scale(.98)
+    }
+
+    .art {
+      height: 84px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px
+    }
+
+    .art svg {
+      width: 44px;
+      height: 44px
+    }
+
+    .prod .nm {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.25
+    }
+
+    .prod .was {
+      font-size: 13px;
+      color: var(--ink2);
+      text-decoration: line-through
+    }
+
+    .prod .now {
+      font-size: 17px;
+      font-weight: 700
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 3px 8px;
+      background: var(--gs);
+      color: var(--g);
+      align-self: flex-start;
+      white-space: nowrap
+    }
+
+    .badge.n {
+      background: var(--fill);
+      color: var(--ink2)
+    }
+
+    .badge.a {
+      background: var(--as);
+      color: var(--a)
+    }
+
+    .badge.r {
+      background: var(--rs);
+      color: var(--r)
+    }
+
+    /* item */
+    .hero-item {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin: 8px 0 4px
+    }
+
+    .hero-item .art {
+      width: 72px;
+      height: 72px;
+      margin: 0;
+      flex: none;
+      border-radius: 16px
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .field span {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink2)
+    }
+
+    .field input {
+      flex: 1;
+      border: 0;
+      background: none;
+      outline: none;
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-height: 44px;
+      width: 100%
+    }
+
+    .err {
+      color: var(--r);
+      font-size: 15px;
+      margin: 8px 4px 0
+    }
+
+    /* quote */
+    .big {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.05;
+      margin: 4px 0 6px
+    }
+
+    .delta {
+      font-size: 15px;
+      font-weight: 600
+    }
+
+    .rt {
+      padding: 12px 16px;
+      position: relative
+    }
+
+    .rt+.rt::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      border-top: .5px solid var(--sep)
+    }
+
+    .rt .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center
+    }
+
+    .rt .who {
+      font-weight: 500;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .rt .sub {
+      font-size: 13px;
+      color: var(--ink2);
+      margin-top: 2px
+    }
+
+    .bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--fill);
+      overflow: hidden;
+      margin-top: 10px
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: var(--acc);
+      transition: width .6s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .rt.off .bar i {
+      background: var(--m1)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px
+    }
+
+    th,
+    td {
+      padding: 12px 16px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      border-top: .5px solid var(--sep)
+    }
+
+    tr:first-child th {
+      border-top: 0
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      color: var(--ink2);
+      white-space: normal
+    }
+
+    th {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink2)
+    }
+
+    .win {
+      color: var(--g);
+      font-weight: 600
+    }
+
+    tr.tot td {
+      font-weight: 700;
+      color: var(--ink)
+    }
+
+    tr.tot td.win {
+      color: var(--g)
+    }
+
+    /* money path (signature) */
+    .mp {
+      position: relative;
+      padding: 20px 16px 16px
+    }
+
+    .mp .line {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      top: 36px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--fill)
+    }
+
+    .mp .fillx {
+      position: absolute;
+      left: 44px;
+      top: 36px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--acc);
+      transition: width .8s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .mp .nodes {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink2)
+    }
+
+    .mp .node i {
+      display: block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: var(--card);
+      border: 3px solid var(--m1);
+      position: relative;
+      z-index: 1
+    }
+
+    .mp .node.on i {
+      border-color: var(--acc)
+    }
+
+    .mp .node.here {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .mp .node.here i {
+      width: 28px;
+      height: 28px;
+      margin-top: -6px;
+      margin-bottom: 4px;
+      background: var(--acc);
+      border-color: var(--acc);
+      box-shadow: 0 0 0 6px var(--gs)
+    }
+
+    .mp .node.here i::after {
+      content: "₹";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--accInk);
+      font-size: 13px;
+      font-weight: 700;
+      font-style: normal
+    }
+
+    .mp .cap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: .5px solid var(--sep);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px
+    }
+
+    .mp .cap b {
+      white-space: normal;
+      text-align: right
+    }
+
+    /* steps */
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 16px
+    }
+
+    .steps li {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      padding-bottom: 20px
+    }
+
+    .steps li:last-child {
+      padding-bottom: 0
+    }
+
+    .steps li::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 28px;
+      bottom: 4px;
+      border-left: 2px dotted var(--sep)
+    }
+
+    .steps li:last-child::before {
+      display: none
+    }
+
+    .steps li.done::before {
+      border-left: 2px solid var(--acc)
+    }
+
+    .dot {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sep);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink2);
+      background: var(--card)
+    }
+
+    .done .dot {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: var(--accInk)
+    }
+
+    .now .dot {
+      border-color: var(--acc);
+      color: var(--g)
+    }
+
+    .steps .tx {
+      font-size: 15px;
+      padding-top: 2px;
+      line-height: 1.35
+    }
+
+    .steps .who {
+      font-size: 13px;
+      color: var(--ink2);
+      margin-top: 2px
+    }
+
+    .later .tx {
+      color: var(--ink2)
+    }
+
+    .next {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px 16px 16px 20px;
+      border: 1px solid var(--sep);
+      box-shadow: inset 4px 0 0 var(--acc)
+    }
+
+    .next .k {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--g)
+    }
+
+    .next p {
+      margin: 8px 0 16px;
+      font-size: 15px;
+      line-height: 1.45
+    }
+
+    .otp {
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--fill);
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: .5em;
+      font-weight: 600;
+      margin-bottom: 8px
+    }
+
+    /* buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 50px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 17px;
+      background: var(--fill);
+      color: var(--ink);
+      padding: 0 16px;
+      text-align: center
+    }
+
+    .btn.p {
+      background: var(--acc);
+      color: var(--accInk)
+    }
+
+    .btn.t {
+      background: var(--gs);
+      color: var(--g)
+    }
+
+    .btn.plain {
+      background: none;
+      color: var(--acc);
+      min-height: 44px
+    }
+
+    .btn.d {
+      background: none;
+      color: var(--r);
+      min-height: 44px
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: default
+    }
+
+    .btn+.btn {
+      margin-top: 8px
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+      gap: 8px
+    }
+
+    .two .btn {
+      white-space: nowrap;
+      font-size: 16px;
+      padding: 0 12px
+    }
+
+    .two .btn+.btn {
+      margin-top: 0
+    }
+
+    .two.eq {
+      grid-template-columns: 1fr 1fr
+    }
+
+    /* glass layer */
+    .dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 96px;
+      padding: 8px;
+      border-radius: 30px;
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(1.8);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      box-shadow: 0 0 0 .5px var(--sep), 0 10px 30px rgba(0, 0, 0, .14);
+      z-index: 20
+    }
+
+    .dock:empty {
+      display: none
+    }
+
+    .tabbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 86px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 24px;
+      background: var(--card);
+      border-top: 1px solid var(--sep);
+      z-index: 21
+    }
+
+    .tabbar button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink2);
+      position: relative
+    }
+
+    .tabbar svg {
+      width: 56px;
+      height: 30px;
+      padding: 4px 16px;
+      border-radius: 15px;
+      transition: background-color .2s
+    }
+
+    .tabbar button[aria-current=page] {
+      color: var(--g);
+      font-weight: 700
+    }
+
+    .tabbar button[aria-current=page] svg {
+      background: var(--gs)
+    }
+
+    .pip {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 10px);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff3b30;
+      box-shadow: 0 0 0 2px var(--card)
+    }
+
+    @media (max-width:520px) {
+      .dock {
+        position: fixed;
+        bottom: calc(80px + env(safe-area-inset-bottom))
+      }
+
+      .tabbar {
+        position: fixed;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        height: auto
+      }
+    }
+
+    /* sheet */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, .32);
+      z-index: 40;
+      opacity: 0;
+      transition: opacity .25s
+    }
+
+    .scrim.on {
+      opacity: 1
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      border-radius: 28px 28px 0 0;
+      padding: 8px 20px 40px;
+      z-index: 41;
+      transform: translateY(100%);
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .sheet.on {
+      transform: none
+    }
+
+    .grab {
+      width: 36px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--m1);
+      margin: 0 auto 12px
+    }
+
+    .sheet h3 {
+      font-size: 22px;
+      margin: 4px 0 4px;
+      letter-spacing: -.01em
+    }
+
+    @media (max-width:520px) {
+
+      .scrim,
+      .sheet {
+        position: fixed
+      }
+    }
+
+    /* earn */
+    .cardface {
+      position: relative;
+      height: 196px;
+      border-radius: 22px;
+      padding: 20px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .2)
+    }
+
+    .cardface::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .06) 0 14px, transparent 14px 34px);
+      pointer-events: none
+    }
+
+    .cardface .i {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: .85
+    }
+
+    .cardface .n {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.01em
+    }
+
+    .cardface .chip {
+      width: 40px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #e9d49a, #b8963f)
+    }
+
+    .room {
+      text-align: center;
+      padding: 24px 16px 8px
+    }
+
+    .room .big {
+      font-size: 48px
+    }
+
+    .meter {
+      display: flex;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--fill);
+      margin: 16px 0 12px
+    }
+
+    .meter i {
+      display: block;
+      height: 100%
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      font-size: 15px
+    }
+
+    .sw {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 8px
+    }
+
+    .wal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--sep)
+    }
+
+    .wal>div {
+      background: var(--card);
+      padding: 16px
+    }
+
+    .wal b {
+      display: block;
+      font-size: 22px;
+      margin: 4px 0 2px
+    }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--as);
+      color: var(--a);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      line-height: 1.4;
+      margin-top: 16px
+    }
+
+    .callout svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      margin-top: 1px
+    }
+
+    .callout.ok {
+      background: var(--gs);
+      color: var(--g)
+    }
+
+    .tog {
+      appearance: none;
+      width: 51px;
+      height: 31px;
+      border-radius: 16px;
+      background: var(--m1);
+      position: relative;
+      cursor: pointer;
+      transition: background .2s;
+      flex: none
+    }
+
+    .tog::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+      transition: transform .2s
+    }
+
+    .tog:checked {
+      background: var(--acc)
+    }
+
+    .tog:checked::after {
+      transform: translateX(20px)
+    }
+
+    .inline {
+      border: 0;
+      background: none;
+      outline: none;
+      text-align: right;
+      font-size: 17px;
+      font-weight: 600;
+      width: 110px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink)
+    }
+
+    select.inline {
+      width: auto;
+      max-width: 170px;
+      direction: rtl;
+      color: var(--acc);
+      font-weight: 500
+    }
+
+    .mini {
+      width: 44px;
+      height: 28px;
+      border-radius: 5px;
+      flex: none;
+      position: relative
+    }
+
+    .mini::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .75)
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 8px 8px
+    }
+
+    .empty svg {
+      width: 140px;
+      height: 100px
+    }
+
+    .empty h3 {
+      font-size: 22px;
+      margin: 16px 0 8px;
+      letter-spacing: -.01em
+    }
+
+    .empty p {
+      font-size: 15px;
+      color: var(--ink2);
+      margin: 0;
+      line-height: 1.45
+    }
+
+    .ticks {
+      list-style: none;
+      margin: 24px 0;
+      padding: 0
+    }
+
+    .ticks li {
+      display: flex;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 15px;
+      line-height: 1.4
+    }
+
+    .ticks svg {
+      width: 22px;
+      height: 22px;
+      color: var(--g);
+      flex: none
+    }
+
+    /* orders + account */
+    .ava {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      background: var(--fill)
+    }
+
+    details {
+      position: relative
+    }
+
+    details+details::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      border-top: .5px solid var(--sep)
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      min-height: 48px;
+      padding: 11px 16px;
+      font-size: 17px
+    }
+
+    summary::-webkit-details-marker {
+      display: none
+    }
+
+    summary::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--ink3);
+      border-bottom: 2px solid var(--ink3);
+      transform: rotate(45deg);
+      flex: none;
+      margin-top: -4px;
+      transition: transform .2s
+    }
+
+    details[open] summary::after {
+      transform: rotate(225deg);
+      margin-top: 4px
+    }
+
+    details p {
+      margin: 0;
+      padding: 0 16px 16px;
+      font-size: 15px;
+      color: var(--ink2);
+      line-height: 1.45
+    }
+
+    .how li {
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      line-height: 1.4
+    }
+
+    .how {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0
+    }
+
+    .how .n {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gs);
+      color: var(--g);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px
+    }
+
+    .legal {
+      font-size: 13px;
+      color: var(--ink2);
+      text-align: center;
+      margin: 24px 8px 0;
+      line-height: 1.4
+    }
+
+    /* motion */
+    .a-push {
+      animation: push .38s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .a-pop {
+      animation: popb .32s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .a-fade {
+      animation: fade .3s ease
+    }
+
+    @keyframes push {
+      from {
+        transform: translateX(32px);
+        opacity: 0
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    @keyframes popb {
+      from {
+        transform: translateX(-24px);
+        opacity: 0
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .grid .prod {
+      animation: fade .45s both
+    }
+
+    .grid .prod:nth-child(2) {
+      animation-delay: .05s
+    }
+
+    .grid .prod:nth-child(3) {
+      animation-delay: .1s
+    }
+
+    .grid .prod:nth-child(4) {
+      animation-delay: .15s
+    }
+
+    .btn,
+    .row,
+    .prod,
+    .seg button,
+    .tabbar button {
+      transition: transform .12s ease, background-color .2s, color .2s
+    }
+
+    .btn:active:not(:disabled),
+    .tabbar button:active {
+      transform: scale(.96)
+    }
+
+    .row:active:not(:disabled) {
+      background: var(--fill)
+    }
+
+    .bar i {
+      animation: grow .9s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    @keyframes grow {
+      from {
+        width: 0
+      }
+    }
+
+    .skel {
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--fill) 25%, var(--card) 50%, var(--fill) 75%);
+      background-size: 300% 100%;
+      animation: shim 1.3s linear infinite
+    }
+
+    @keyframes shim {
+      from {
+        background-position: 100% 0
+      }
+
+      to {
+        background-position: -200% 0
+      }
+    }
+
+    .spin {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid var(--fill);
+      border-top-color: var(--acc);
+      animation: rot .8s linear infinite;
+      flex: none
+    }
+
+    @keyframes rot {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* handoff */
+    .handoff {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 48px
+    }
+
+    .ring {
+      position: relative;
+      width: 232px;
+      height: 232px;
+      margin-bottom: 32px
+    }
+
+    .ring svg.arc {
+      position: absolute;
+      inset: 0;
+      animation: rot 1.6s linear infinite
+    }
+
+    .ring .end,
+    .ring .mid {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center
+    }
+
+    .ring .end {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .14);
+      animation: bob 1.6s ease-in-out infinite
+    }
+
+    .ring .end.l {
+      left: 0;
+      background: var(--acc);
+      color: var(--accInk)
+    }
+
+    .ring .end.r {
+      left: 100%;
+      background: var(--card);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -.01em;
+      animation-delay: .8s
+    }
+
+    .ring .mid {
+      left: 50%;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--ink2);
+      box-shadow: 0 0 0 .5px var(--sep)
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translate(-50%, -56%)
+      }
+    }
+
+    .handoff h2 {
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: -.02em
+    }
+
+    .handoff>p {
+      color: var(--ink2);
+      font-size: 15px;
+      margin: 6px 0 28px
+    }
+
+    /* simulated store */
+    .browser {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px
+    }
+
+    .browser .x {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fill);
+      display: grid;
+      place-items: center;
+      flex: none
+    }
+
+    .addr {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--fill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 15px;
+      color: var(--ink2)
+    }
+
+    .addr b {
+      color: var(--ink);
+      font-weight: 500
+    }
+
+    .prog {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 4px 0 4px
+    }
+
+    .prog div {
+      font-size: 12px;
+      color: var(--ink2);
+      font-weight: 500
+    }
+
+    .prog div i {
+      display: block;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--fill);
+      margin-bottom: 6px;
+      overflow: hidden
+    }
+
+    .prog div.on {
+      color: var(--ink)
+    }
+
+    .prog div.on i {
+      background: var(--acc)
+    }
+
+    .prog div.cur i::after {
+      content: "";
+      display: block;
+      height: 100%;
+      width: 40%;
+      background: var(--acc);
+      animation: load 1.4s ease-in-out infinite
+    }
+
+    @keyframes load {
+      from {
+        transform: translateX(-100%)
+      }
+
+      to {
+        transform: translateX(250%)
+      }
+    }
+
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      background: var(--fill);
+      height: 36px
+    }
+
+    .qty button {
+      width: 40px;
+      height: 36px;
+      font-size: 20px;
+      font-weight: 500;
+      text-align: center
+    }
+
+    .qty span {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 600
+    }
+
+    .coach {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: calc(100% + 10px);
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 14px;
+      padding: 10px 40px 10px 14px;
+      font-size: 15px;
+      line-height: 1.35;
+      animation: fade .4s .3s both
+    }
+
+    .coach::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      margin-left: -6px;
+      width: 12px;
+      height: 12px;
+      background: var(--ink);
+      transform: rotate(45deg);
+      border-radius: 2px
+    }
+
+    .coach button {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      color: var(--bg);
+      opacity: .7;
+      font-size: 20px;
+      text-align: center
+    }
+
+    /* overlay loader */
+    .ov {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(0, 0, 0, .35);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 12px 112px;
+      animation: fade .25s
+    }
+
+    .ovp {
+      width: 100%;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 8px 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+      animation: push .3s
+    }
+
+    .ovp .row .st {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      display: grid;
+      place-items: center
+    }
+
+    .ovp .row .st.wait {
+      border-radius: 50%;
+      border: 2px solid var(--fill)
+    }
+
+    .ovp .row .st.ok {
+      border-radius: 50%;
+      background: var(--acc);
+      color: var(--accInk);
+      animation: pop .35s cubic-bezier(.3, 1.6, .5, 1)
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(.3)
+      }
+
+      to {
+        transform: scale(1)
+      }
+    }
+
+    .ovp .row.pend .t {
+      color: var(--ink2)
+    }
+
+    @media (max-width:520px) {
+      .ov {
+        position: fixed
+      }
+    }
+
+    /* result sheet */
+    .sheet {
+      max-height: 88%;
+      overflow-y: auto
+    }
+
+    .buy {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.05;
+      margin: 4px 0
+    }
+
+    .steps4 {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0;
+      counter-reset: s
+    }
+
+    .steps4 li {
+      display: flex;
+      gap: 12px;
+      padding: 10px 16px;
+      font-size: 15px;
+      line-height: 1.35;
+      counter-increment: s
+    }
+
+    .steps4 li::before {
+      content: counter(s);
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gs);
+      color: var(--g);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    /* matching */
+    .match {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 40px
+    }
+
+    .radar {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 28px
+    }
+
+    .radar i {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--acc);
+      opacity: 0;
+      animation: ring 2.4s ease-out infinite
+    }
+
+    .radar i:nth-child(2) {
+      animation-delay: .8s
+    }
+
+    .radar i:nth-child(3) {
+      animation-delay: 1.6s
+    }
+
+    @keyframes ring {
+      from {
+        transform: scale(.45);
+        opacity: .7
+      }
+
+      to {
+        transform: scale(1.1);
+        opacity: 0
+      }
+    }
+
+    .radar .face {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+      position: relative;
+      z-index: 1
+    }
+
+    .radar.ok i {
+      display: none
+    }
+
+    .radar.ok .face {
+      background: var(--acc);
+      color: var(--accInk);
+      animation: pop .45s cubic-bezier(.3, 1.6, .5, 1)
+    }
+
+    .match h2 {
+      font-size: 26px;
+      margin: 0 0 6px;
+      letter-spacing: -.02em
+    }
+
+    .match>p {
+      margin: 0 0 20px;
+      color: var(--ink2);
+      font-size: 15px
+    }
+
+    .cd {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 15px;
+      margin-bottom: 24px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .cd b {
+      font-weight: 700
+    }
+
+    .match .btn {
+      max-width: 353px
+    }
+
+    /* success */
+    .done {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 56px
+    }
+
+    .done svg.ck {
+      width: 112px;
+      height: 112px;
+      margin-bottom: 24px
+    }
+
+    .done svg.ck circle {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 320;
+      animation: draw .7s cubic-bezier(.6, 0, .2, 1) forwards
+    }
+
+    .done svg.ck path {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: draw .45s .55s ease-out forwards
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0
+      }
+    }
+
+    .done h2 {
+      font-size: 28px;
+      margin: 0 0 6px;
+      letter-spacing: -.02em;
+      animation: fade .4s .6s both
+    }
+
+    .done>p {
+      color: var(--ink2);
+      margin: 0 0 28px;
+      animation: fade .4s .7s both
+    }
+
+    .done .group {
+      width: 100%;
+      text-align: left;
+      animation: fade .4s .8s both
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important;
+        animation: none !important
+      }
+
+      .done svg.ck circle,
+      .done svg.ck path {
+        stroke-dashoffset: 0
+      }
+    }
+
+    @media (prefers-reduced-transparency:reduce) {
+
+      .dock,
+      .tabbar {
+        background: var(--card);
+        backdrop-filter: none
+      }
+    }
+
+    [hidden] {
+      display: none !important
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <aside class="brief" aria-label="About this prototype">
+      <h1>Cashback Room</h1>
+      <p>A shopper who lacks the right card pays less, a cardholder earns from cashback room they won't use, and your
+        own card is always checked first.</p>
+      <h3>Appearance</h3>
+      <div class="seg" role="radiogroup" aria-label="Appearance" id="themeSeg" style="margin-top:0;max-width:280px">
+        <button role="radio" data-theme-set="system">System</button><button role="radio"
+          data-theme-set="light">Light</button><button role="radio" data-theme-set="dark">Dark</button>
+      </div>
+      <h3>Try three journeys</h3>
+      <ol>
+        <li><b>Headphones on Amazon.</b> Kabir's Amazon Pay ICICI card wins. Let him time out to see the requote.</li>
+        <li><b>Add your SBI Cashback card</b> in Earn, then compare again. Your unused room now wins.</li>
+        <li><b>Pick Flipkart Axis as your own card</b> on a Flipkart item. Your own way wins and we charge nothing.</li>
+      </ol>
+      <p class="fine">Concept prototype. Card terms from issuer pages, checked 28 Nov 2026. Not affiliated with Amazon,
+        Flipkart, Myntra, SBI Card, Axis Bank or ICICI Bank. Card terms may limit use for others; a live version runs
+        only as an approved pilot. Cardholders are fictional and no money moves.</p>
+      <button class="btn" data-act="resetAll" style="max-width:280px">Reset Demo</button>
+    </aside>
+    <div class="phone" id="phone">
+      <div class="island" aria-hidden="true"></div>
+      <div class="status" aria-hidden="true"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg
+            viewBox="0 0 18 12">
+            <rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor" />
+            <rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor" />
+            <rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor" />
+            <rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor" />
+          </svg><svg viewBox="0 0 16 12">
+            <path
+              d="M8 2.5c2.3 0 4.4.9 6 2.4l1.3-1.3A10.3 10.3 0 0 0 8 .6 10.3 10.3 0 0 0 .7 3.6L2 4.9a8.4 8.4 0 0 1 6-2.4zm0 3.8c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.6 6.6 0 0 0 8 4.4a6.6 6.6 0 0 0-4.7 1.9l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 10.6l2-2a2.8 2.8 0 0 0-4 0z"
+              fill="currentColor" />
+          </svg><svg viewBox="0 0 27 12">
+            <rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4" />
+            <rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor" />
+            <rect x="25" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4" />
+          </svg></span></div>
+      <div class="scroll" id="scroll">
+        <main class="page" id="view" aria-live="polite"></main>
+      </div>
+      <div class="dock" id="dock"></div>
+      <nav class="tabbar" aria-label="Sections">
+        <button data-tab="shop"><svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.2 7.5h11.6l1.1 12.1a1.3 1.3 0 0 1-1.3 1.4H6.4a1.3 1.3 0 0 1-1.3-1.4z" opacity=".95" />
+            <path d="M9 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+          </svg>Shop</button>
+        <button data-tab="earn"><svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2.5" y="5" width="19" height="14" rx="3" />
+            <rect x="2.5" y="8.6" width="19" height="2.4" fill="var(--glass)" />
+            <rect x="5.5" y="14" width="5" height="1.8" rx=".9" fill="var(--glass)" />
+          </svg>Earn<span class="pip" id="pip" hidden></span></button>
+        <button data-tab="orders"><svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 3.5h14v17l-2.8-1.8-2.3 1.8-1.9-1.8-1.9 1.8-2.3-1.8L5 20.5z" />
+            <path d="M8.5 8.5h7M8.5 12h5" stroke="var(--glass)" stroke-width="1.7" stroke-linecap="round" />
+          </svg>Orders</button>
+        <button data-tab="account"><svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.2" />
+            <path d="M3.8 20.5c1.2-4 4.3-6 8.2-6s7 2 8.2 6z" />
+          </svg>Account</button>
+      </nav>
+      <div id="ov" hidden></div>
+      <div class="scrim" id="scrim" hidden></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>
+      <div class="homebar" aria-hidden="true"></div>
+    </div>
+  </div>
+  <script>/* Cashback Room: matching engine. Pure functions, whole rupees only. */
+    (function (root) {
+      "use strict";
+      var FEE = 50;
+      var MAX_PRICE = 1000000;
+
+      function room(h) {
+        return Math.max(0, h.card.cap - h.earned - h.reservedForSelf - h.reservedForOrders);
+      }
+
+      function assess(h, price, category, fee) {
+        var c = h.card;
+        var r = room(h);
+        var base = { id: h.id, name: h.name, card: c.name, room: r };
+        function no(reason, extra) {
+          var o = Object.assign({}, base, extra || {});
+          o.ok = false;
+          o.reason = reason;
+          return o;
+        }
+        if (!h.available) return no("Not taking requests right now");
+        if (c.excluded.indexOf(category) >= 0) return no("This category earns no cashback on " + c.name);
+        if (price < c.minOrder) return no("Below the " + c.name + " minimum order of ₹" + c.minOrder.toLocaleString("en-IN"));
+        if (r === 0) return no("No cashback room left this cycle");
+        var reward = Math.min(Math.floor((price * c.rate) / 100), r);
+        var saving = reward - h.minPayout - fee;
+        if (saving <= 0) return no("Cashback of ₹" + reward + " can't cover their ₹" + h.minPayout + " minimum and the ₹" + fee + " fee", { reward: reward });
+        return Object.assign({}, base, { ok: true, reward: reward, saving: saving, minPayout: h.minPayout });
+      }
+
+      function validate(input) {
+        var errors = [];
+        var p = input.price;
+        if (!Number.isSafeInteger(p)) errors.push("Enter the price in whole rupees.");
+        else if (p < 1 || p > MAX_PRICE) errors.push("Price must be between ₹1 and ₹10,00,000.");
+        if (typeof input.ownRate !== "number" || !isFinite(input.ownRate) || input.ownRate < 0 || input.ownRate > 100) errors.push("Your own cashback rate must be between 0% and 100%.");
+        (input.holders || []).forEach(function (h) {
+          ["earned", "reservedForSelf", "reservedForOrders", "minPayout"].forEach(function (k) {
+            if (!Number.isSafeInteger(h[k]) || h[k] < 0) errors.push(h.name + ": " + k + " must be a whole, non-negative amount.");
+          });
+        });
+        return errors;
+      }
+
+      // Ranks every cardholder for one basket and decides whether a shared card beats the buyer's own route.
+      function quote(input) {
+        var errors = validate(input);
+        if (errors.length) return { ok: false, errors: errors };
+        var fee = input.fee === undefined ? FEE : input.fee;
+        var price = input.price;
+        var skip = input.exclude || [];
+        var ownRebate = Math.floor((price * input.ownRate) / 100);
+        var options = input.holders.map(function (h, i) {
+          var a = skip.indexOf(h.id) >= 0 ? Object.assign({ id: h.id, name: h.name, card: h.card.name, room: room(h) }, { ok: false, reason: "Declined this request" }) : assess(h, price, input.category, fee);
+          a.order = i;
+          return a;
+        });
+        var eligible = options.filter(function (o) { return o.ok; }).sort(function (x, y) {
+          // Best buyer saving first; ties go to the holder with more room, then list order.
+          return y.saving - x.saving || y.room - x.room || x.order - y.order;
+        });
+        var best = eligible[0] || null;
+        var winner = best && best.saving > ownRebate ? best : null; // a tie goes to the buyer's own route
+        var result = {
+          ok: true,
+          price: price,
+          fee: fee,
+          own: { payToday: price, later: ownRebate, effective: price - ownRebate },
+          options: options,
+          ranked: eligible,
+          winner: winner
+        };
+        if (winner) {
+          result.shared = {
+            payToday: price - winner.saving,
+            effective: price - winner.saving,
+            advantage: winner.saving - ownRebate,
+            holderFronts: price,
+            holderReimbursed: price - winner.saving - fee,
+            holderCashback: winner.reward,
+            holderNet: winner.reward - winner.saving - fee,
+            platformFee: fee
+          };
+        }
+        return result;
+      }
+
+      function update(holders, id, fn) {
+        return holders.map(function (h) {
+          if (h.id !== id) return h;
+          var c = Object.assign({}, h);
+          fn(c);
+          return c;
+        });
+      }
+
+      // Reserve room for an accepted request. Fails if the room has gone since the quote.
+      function reserve(holders, id, reward) {
+        var h = holders.filter(function (x) { return x.id === id; })[0];
+        if (!h) throw new Error("Unknown cardholder");
+        if (reward > room(h)) throw new Error("Room changed since the quote; requote needed");
+        return update(holders, id, function (c) { c.reservedForOrders += reward; });
+      }
+
+      // Order settled after the return window: the reserved reward becomes earned cashback.
+      function settle(holders, id, reward) {
+        return update(holders, id, function (c) {
+          c.reservedForOrders = Math.max(0, c.reservedForOrders - reward);
+          c.earned += reward;
+        });
+      }
+
+      // Declined, expired or returned before settlement: give the room back.
+      function release(holders, id, reward) {
+        return update(holders, id, function (c) { c.reservedForOrders = Math.max(0, c.reservedForOrders - reward); });
+      }
+
+      var api = { FEE: FEE, room: room, assess: assess, quote: quote, reserve: reserve, settle: settle, release: release };
+      if (typeof module !== "undefined" && module.exports) module.exports = api;
+      else root.CR = api;
+    })(this);
+  </script>
+  <script>
+    {
+      "use strict";
+      const UNL = 10000000;
+      /* Card terms from issuer pages, checked 28 Nov 2026. */
+      const CARDS = {
+        sbi: {
+          key: "sbi", name: "SBI Cashback", issuer: "SBI Card", grad: "linear-gradient(150deg,#0a1f4f 0%,#1a4fa8 55%,#2f7ad6 100%)", mini: "linear-gradient(150deg,#0a1f4f,#2f7ad6)",
+          line: "5% online · ₹2,000 cap per statement cycle", rates: { amazon: { r: 5, b: "online" }, flipkart: { r: 5, b: "online" }, myntra: { r: 5, b: "online" } },
+          buckets: { online: { cap: 2000, label: "Online cashback", per: "cycle" } }
+        },
+        axis: {
+          key: "axis", name: "Flipkart Axis Bank", issuer: "Axis Bank", grad: "linear-gradient(150deg,#5c0b2a 0%,#9e1450 55%,#d63a78 100%)", mini: "linear-gradient(150deg,#5c0b2a,#d63a78)",
+          line: "5% Flipkart · 7.5% Myntra · ₹4,000 cap each per quarter", rates: { flipkart: { r: 5, b: "flipkart" }, myntra: { r: 7.5, b: "myntra" }, amazon: { r: 1, b: "base" } },
+          buckets: { flipkart: { cap: 4000, label: "Flipkart cashback", per: "quarter" }, myntra: { cap: 4000, label: "Myntra cashback", per: "quarter" }, base: { cap: null } }
+        },
+        icici: {
+          key: "icici", name: "Amazon Pay ICICI", issuer: "ICICI Bank", grad: "linear-gradient(150deg,#111827 0%,#334155 55%,#64748b 100%)", mini: "linear-gradient(150deg,#111827,#64748b)",
+          line: "5% on Amazon with Prime · no cap · paid as Amazon Pay balance", rates: { amazon: { r: 5, b: "amazon" }, flipkart: { r: 1, b: "base" }, myntra: { r: 1, b: "base" } },
+          buckets: { amazon: { cap: null }, base: { cap: null } }
+        }
+      };
+      const STORES = [{ id: "amazon", name: "Amazon" }, { id: "flipkart", name: "Flipkart" }, { id: "myntra", name: "Myntra" }];
+      const PRODUCTS = [
+        { id: "hp", store: "amazon", name: "Noise-cancelling headphones", price: 10000, cat: "Electronics", tint: "#dfe6ff", ink: "#3b4fd8", icon: "hp" },
+        { id: "fryer", store: "amazon", name: "Air fryer, 4.2 L", price: 6499, cat: "Home & kitchen", tint: "#ffe7d6", ink: "#c2410c", icon: "pot" },
+        { id: "phone", store: "flipkart", name: "5G phone, 8 GB · 128 GB", price: 24999, cat: "Mobiles", tint: "#e5e7eb", ink: "#1f2937", icon: "phone" },
+        { id: "watch", store: "flipkart", name: "Smartwatch, AMOLED", price: 3999, cat: "Wearables", tint: "#dcfce7", ink: "#15803d", icon: "watch" },
+        { id: "shoe", store: "myntra", name: "Running sneakers", price: 6000, cat: "Footwear", tint: "#ffe4e6", ink: "#be123c", icon: "shoe" },
+        { id: "jacket", store: "myntra", name: "Denim jacket", price: 2799, cat: "Men's wear", tint: "#e0f2fe", ink: "#0369a1", icon: "jacket" },
+        { id: "reader", store: "amazon", name: "E-reader, 16 GB", price: 12999, cat: "Electronics", tint: "#ede9fe", ink: "#6d28d9", icon: "book" },
+        { id: "speaker", store: "amazon", name: "Bluetooth speaker", price: 4999, cat: "Audio", tint: "#ccfbf1", ink: "#0f766e", icon: "speaker" },
+        { id: "laptop", store: "flipkart", name: "Laptop, 16 GB · 512 GB", price: 54990, cat: "Computers", tint: "#e0e7ff", ink: "#4338ca", icon: "laptop" },
+        { id: "buds", store: "flipkart", name: "Wireless earbuds", price: 2499, cat: "Audio", tint: "#fef3c7", ink: "#b45309", icon: "buds" },
+        { id: "kurta", store: "myntra", name: "Cotton kurta set", price: 3499, cat: "Women's wear", tint: "#fae8ff", ink: "#a21caf", icon: "kurta" },
+        { id: "bag", store: "myntra", name: "Laptop backpack", price: 1999, cat: "Bags", tint: "#f1f5f9", ink: "#334155", icon: "bag" }];
+      const OWN = [
+        { id: "upi", label: "UPI", rates: {} },
+        { id: "icici", label: "Amazon Pay ICICI card", rates: { amazon: 5, flipkart: 1, myntra: 1 }, note: { amazon: "with Prime" } },
+        { id: "axis", label: "Flipkart Axis Bank card", rates: { flipkart: 5, myntra: 7.5, amazon: 1 } },
+        { id: "debit", label: "Debit card", rates: {} }];
+      const RETURN_DAYS = 7, CODE = "4821", FEE = 50;
+      const seed = () => [
+        { id: "A", name: "Aarav", cardKey: "sbi", earned: { online: 800 }, held: {}, keep: 0, min: 250, available: true, day: "last" },
+        { id: "K", name: "Kabir", cardKey: "icici", earned: {}, held: {}, keep: 0, min: 200, available: true, day: "last" },
+        { id: "M", name: "Meera", cardKey: "axis", earned: { flipkart: 3600, myntra: 1000 }, held: {}, keep: 0, min: 150, available: true, day: "last" }];
+      const fresh = () => ({ tab: "shop", screen: "home", store: "amazon", productId: "hp", price: 10000, ownId: "upi", qtab: "compare", q: "", holders: seed(), quote: null, declined: [], lost: {}, note: "", order: null, history: [], ledger: [], withdrawn: 0, earn: "main", form: null, msg: "", nextOrder: 1042, sheet: null, mpFrom: null, qty: 1, scan: 0, ownOpen: false, coach: true, loading: true, deadline: 0, payPrompted: false });
+      let S = fresh();
+
+      /* ---------- icons ---------- */
+      const P = {
+        hp: '<path d="M5 15v-3a7 7 0 0 1 14 0v3"/><rect x="3.5" y="14" width="4.5" height="7" rx="2"/><rect x="16" y="14" width="4.5" height="7" rx="2"/>',
+        pot: '<path d="M5 9h14v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 9h18M9 5.5h6"/><circle cx="12" cy="14" r="2"/>',
+        phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+        watch: '<rect x="6" y="6" width="12" height="12" rx="3.5"/><path d="M9 6l1-3.5h4L15 6M9 18l1 3.5h4l1-3.5M12 9.5V12l1.8 1.2"/>',
+        shoe: '<path d="M2.5 17V8.5l5 1.5 3 3.5 5.5 1.5c2.6.7 5.5 1.5 5.5 3.5H2.5z"/><path d="M2.5 20.5h19"/>',
+        jacket: '<path d="M9 3h6l5 4-2 4-1.5-1V21h-9V10L6 11 4 7z"/><path d="M12 3v18"/>',
+        book: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7M8.5 10.5h7M8.5 14h4"/>',
+        speaker: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.2"/><circle cx="12" cy="7" r="1.2"/>',
+        laptop: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',
+        buds: '<path d="M7 4.5a3 3 0 0 1 3 3V12a2 2 0 0 1-4 0V9"/><path d="M7 14v5.5"/><path d="M17 4.5a3 3 0 0 0-3 3V12a2 2 0 0 0 4 0V9"/><path d="M17 14v5.5"/>',
+        kurta: '<path d="M9 3h6l1 3 3 2-1.5 3L16 10v11H8V10l-1.5 1L5 8l3-2z"/><path d="M12 3v6"/>',
+        bag: '<path d="M7 7.5h10a2 2 0 0 1 2 2V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9.5a2 2 0 0 1 2-2z"/><path d="M9.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5M8 13h8"/>'
+      };
+      const icon = (k, c) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + P[k] + '</svg>';
+      const CHEV = '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>';
+      const BACK = '<svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2.5 10.5 11 19"/></svg>';
+      const CHECK = '<svg class="check" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5l4 4 8-9"/></svg>';
+      const TICK = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg>';
+      const ART = '<svg viewBox="0 0 140 100" aria-hidden="true"><rect x="10" y="26" width="86" height="56" rx="9" fill="#1e64c8" transform="rotate(-9 53 54)"/><rect x="34" y="30" width="86" height="56" rx="9" fill="#0e7490"/><rect x="34" y="43" width="86" height="9" fill="#0b5a70"/><rect x="46" y="66" width="26" height="5" rx="2.5" fill="#fff" opacity=".75"/><circle cx="116" cy="80" r="17" fill="#ffc85c"/><text x="116" y="86.5" text-anchor="middle" font-size="18" font-weight="700" fill="#7a5200" font-family="system-ui">₹</text></svg>';
+
+      /* ---------- helpers ---------- */
+      const $ = id => document.getElementById(id);
+      const rs = n => (n < 0 ? "−₹" : "₹") + Math.abs(n).toLocaleString("en-IN");
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const product = () => PRODUCTS.find(p => p.id === S.productId);
+      const storeName = id => STORES.find(s => s.id === id).name;
+      const own = () => OWN.find(o => o.id === S.ownId);
+      const ownRate = (o, m) => o.rates[m] || 0;
+      const holder = id => S.holders.find(h => h.id === id);
+      const me = () => holder("B");
+      const hl = id => id === "B" ? "You" : (holder(id) || { name: "A cardholder" }).name;
+      const live = () => S.order && ["settled", "refunded"].indexOf(S.order.step) < 0;
+      const daysLeft = d => d === "last" ? 2 : (Number(d) >= 28 ? Number(d) - 28 : 2 + Number(d));
+      const resetDate = d => d === "last" ? "30 Nov" : (Number(d) >= 28 ? d + " Nov" : d + " Dec");
+      function derive(h, m) {
+        const c = CARDS[h.cardKey], rr = c.rates[m], b = c.buckets[rr.b], capped = b.cap != null;
+        return {
+          id: h.id, name: h.name, card: { name: c.name, rate: rr.r, cap: capped ? b.cap : UNL, minOrder: 0, excluded: [] }, earned: capped ? (h.earned[rr.b] || 0) : 0,
+          reservedForSelf: capped ? h.keep : 0, reservedForOrders: h.held[rr.b] || 0, minPayout: h.min, available: h.available, bucket: rr.b, capped: capped
+        };
+      }
+      const roomText = o => o.room >= UNL / 2 ? "no cap" : rs(o.room) + " room";
+      const quoteFor = (m, price, rate, exclude) => CR.quote({ price: price, category: "any", ownRate: rate, holders: S.holders.map(h => derive(h, m)), exclude: exclude || [] });
+      const runQuote = () => { S.quote = quoteFor(product().store, S.price, ownRate(own(), product().store), S.declined); };
+      const scrollTop = () => { $("scroll").scrollTop = 0; window.scrollTo(0, 0); };
+
+      /* ---------- SHOP ---------- */
+      function homeView() {
+        const q = S.q.trim().toLowerCase(), isLink = /^https?:|www\.|\.(com|in)\b/.test(q);
+        const list = PRODUCTS.filter(p => p.store === S.store && (isLink || !q || (p.name + " " + p.cat).toLowerCase().indexOf(q) >= 0));
+        const tiles = S.loading ? list.map(() => '<div class="prod" aria-hidden="true"><span class="art skel"></span><span class="skel" style="height:14px;width:85%"></span><span class="skel" style="height:14px;width:55%;margin-top:6px"></span><span class="skel" style="height:22px;width:45%;margin-top:10px"></span></div>').join("") : list.map(p => {
+          const r = quoteFor(p.store, p.price, 0), w = r.ok && r.winner;
+          return '<button class="prod" data-act="openItem" data-id="' + p.id + '" aria-label="' + esc(p.name) + '"><span class="art" style="background:' + p.tint + '">' + icon(p.icon, p.ink) + '</span><span class="nm">' + p.name + '</span>' +
+            (w ? '<span class="was num">' + rs(p.price) + '</span><span class="now num">' + rs(p.price - w.saving) + '</span><span class="badge num">Save ' + rs(w.saving) + '</span>'
+              : '<span class="now num">' + rs(p.price) + '</span><span class="badge n">Pay your own way</span>') + '</button>';
+        }).join("");
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><div><p class="kicker">Good evening, Sanjana</p><h1 class="lt">Shop</h1></div><button class="ava" data-tab="account" aria-label="Account" style="width:44px;height:44px;background:linear-gradient(135deg,#7c3aed,#0e7490);color:#fff">SM</button></div>' +
+          '<label class="search">' + SEARCH + '<input id="q" type="search" placeholder="Search or paste a product link" value="' + esc(S.q) + '" autocomplete="off" aria-label="Search or paste a product link"></label>' +
+          (isLink ? '<div class="callout">' + CLOCK + '<span>Links aren\'t read yet. Pick the item below and confirm the price in your cart.</span></div>' : "") +
+          '<div class="seg" role="radiogroup" aria-label="Store">' + STORES.map(s => '<button role="radio" data-store="' + s.id + '" aria-checked="' + (S.store === s.id) + '">' + s.name + '</button>').join("") + '</div>' +
+          '<div class="sech"><h2>Top picks</h2><span>Prices vs UPI</span></div>' +
+          (tiles ? '<div class="grid">' + tiles + '</div>' : '<p class="foot">Nothing on ' + storeName(S.store) + ' matches "' + esc(S.q) + '".</p>') +
+          '<div class="sec">How we price</div><div class="group"><button class="row" data-act="sheetHow"><span class="t">Your own card is checked first<small>If it wins, we say so and charge nothing</small></span>' + CHEV + '</button></div>' +
+          '<p class="legal">Concept prototype. Not affiliated with Amazon, Flipkart, Myntra or any bank. Cardholders are fictional; no money moves.</p>';
+      }
+      function itemView() {
+        const p = product(), m = p.store;
+        const opts = OWN.map(o => {
+          const r = ownRate(o, m); const sel = o.id === S.ownId;
+          return '<button class="row" role="radio" aria-checked="' + sel + '" data-own="' + o.id + '"><span class="t">' + o.label + '<small>' + (r ? r + "% back on " + storeName(m) + (o.note && o.note[m] ? " " + o.note[m] : "") : "No cashback here") + '</small></span>' + (sel ? CHECK : "") + '</button>';
+        }).join("");
+        return '<div class="nav"><button data-act="home">' + BACK + 'Shop</button></div>' +
+          '<div class="hero-item"><span class="art" style="background:' + p.tint + '">' + icon(p.icon, p.ink) + '</span><div><div style="font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em">' + p.name + '</div><div class="m" style="font-size:15px;margin-top:4px">' + p.cat + ' · ' + storeName(m) + '</div></div></div>' +
+          '<div class="sec">Price in your cart</div><div class="group pad"><label class="field"><span>₹</span><input id="price" inputmode="numeric" autocomplete="off" value="' + S.price + '" aria-label="Price in your cart, in rupees"></label></div>' +
+          (S.msg ? '<p class="err">' + S.msg + '</p>' : '<p class="foot">Match it to ' + storeName(m) + '\'s checkout. If it changes, we ask you again before anyone pays.</p>') +
+          '<div class="sec">How you\'d pay without us</div><div class="group" role="radiogroup" aria-label="How you would pay without us">' + opts + '</div>' +
+          '<ul class="ticks"><li>' + TICK + '<span>Order, invoice and warranty in your name, delivered to you</span></li><li>' + TICK + '<span>The cardholder never sees your name or address</span></li><li>' + TICK + '<span>Your money is held until delivery and the return window</span></li></ul>';
+      }
+      function quoteView() {
+        const q = S.quote, p = product(), m = p.store;
+        if (!q.ok) return '<div class="nav"><button data-act="item">' + BACK + 'Back</button></div><p class="err">' + q.errors.join(" ") + '</p>';
+        const w = q.winner, sh = q.shared, ow = own();
+        const ownLbl = ow.label.replace(" card", "");
+        let html = '<div class="nav"><button data-act="item">' + BACK + p.name.split(",")[0] + '</button></div>';
+        if (S.declined.length) html += '<div class="callout" style="margin:4px 0 16px">' + CLOCK + '<span>' + S.note + ' Here is the next best option.</span></div>';
+        html += '<p class="kicker">' + (w ? "Best way to pay · " + hl(w.id) + (w.id === "B" ? "r" : "'s") + " " + w.card + " card" : "Best way to pay · your own way") + '</p>' +
+          '<div class="big num">' + rs(w ? sh.effective : q.own.effective) + '</div>' +
+          (w ? '<div class="delta g num">' + rs(sh.advantage) + ' better than ' + ownLbl + '</div>' : '<div class="delta m">No cardholder beats ' + ownLbl + '. We charge nothing.</div>');
+        const rows = [{ n: ownLbl + " · your own way", s: ownRate(ow, m) ? ownRate(ow, m) + "% back later" : "No cashback", v: q.own.later, ok: true, best: !w }].concat(
+          q.options.slice().sort((a, b) => (b.ok - a.ok) || ((b.saving || 0) - (a.saving || 0))).map(o => ({
+            n: o.id === "B" ? "You, as cardholder" : hl(o.id), s: o.card + " · " + roomText(o), v: o.ok ? o.saving : 0, ok: o.ok, best: w && w.id === o.id,
+            reason: o.ok ? null : (S.lost[o.id] && S.declined.indexOf(o.id) >= 0 ? (S.lost[o.id] === "expired" ? "Didn't respond in time" : "Declined this request") : o.reason)
+          })));
+        const max = Math.max(1, ...rows.map(r => r.v));
+        html += '<div class="sec">Saving by route, after fees</div><div class="group">' + rows.map(r =>
+          '<div class="rt' + (r.ok ? "" : " off") + '"><div class="top"><span class="who">' + r.n + (r.best ? '<span class="badge">Best</span>' : "") + '</span><span class="num ' + (r.ok && r.v > 0 ? "g" : "m") + '" style="font-weight:600">' + (r.ok ? rs(r.v) : "Out") + '</span></div>' +
+          '<div class="sub">' + (r.reason || r.s) + '</div><div class="bar"><i style="width:' + (100 * r.v / max).toFixed(1) + '%"></i></div></div>').join("") + '</div>';
+        const tabs = [["compare", "Compare"], ["flow", "Money"], ["why", "Why"]];
+        html += '<div class="seg" role="tablist" style="margin-top:24px">' + tabs.map(([k, l]) => '<button role="tab" data-qtab="' + k + '" aria-selected="' + (S.qtab === k) + '"' + (k === "flow" && !w ? " disabled" : "") + '>' + l + '</button>').join("") + '</div>';
+        const c = (v, on) => '<td' + (on ? ' class="win"' : "") + '>' + v + '</td>';
+        if (S.qtab === "compare" || (S.qtab === "flow" && !w)) html += '<div class="group" style="margin-top:12px"><table><tr><th></th><th>Own way</th><th>Shared card</th></tr>' +
+          '<tr><td>Pay today</td>' + c(rs(q.own.payToday), !w) + c(w ? rs(sh.payToday) : "—", w) + '</tr>' +
+          '<tr><td>Back later</td>' + c(q.own.later ? rs(q.own.later) : "₹0", !w) + c(w ? "₹0" : "—", w) + '</tr>' +
+          '<tr class="tot"><td>Effective cost</td>' + c(rs(q.own.effective), !w) + c(w ? rs(sh.effective) : "—", w) + '</tr></table></div><p class="foot">A tie always goes to your own way.</p>';
+        else if (S.qtab === "flow") html += '<div class="group" style="margin-top:12px">' +
+          [["You pay now, held by our payment partner", rs(sh.payToday)], ["Cardholder pays " + storeName(m) + " on their card", rs(sh.holderFronts)], ["Cardholder repaid after the " + RETURN_DAYS + "-day return window", rs(sh.holderReimbursed)], ["Cardholder's cashback from their bank", rs(sh.holderCashback)], ["Cardholder keeps", rs(sh.holderNet)], ["Cashback Room fee", rs(sh.platformFee)], ["If you return it", "All " + rs(sh.payToday) + " back"]]
+            .map(r => '<div class="row"><span class="t" style="font-size:15px">' + r[0] + '</span><span class="v b">' + r[1] + '</span></div>').join("") + '</div>';
+        else html += '<p class="foot" style="margin-top:12px">Each card\'s cashback is capped by its room this cycle. The cardholder\'s minimum and our ₹' + FEE + ' fee come out first; the rest is your saving.</p><div class="group" style="margin-top:8px">' +
+          q.options.map(o => '<div class="row"><span class="t" style="font-size:15px">' + (o.id === "B" ? "You, as cardholder" : hl(o.id)) + '<small>' + (o.ok ? rs(o.reward) + " cashback − " + rs(o.minPayout) + " minimum − " + rs(q.fee) + " fee" : (o.reason)) + '</small></span><span class="v b ' + (o.ok ? "g" : "") + '">' + (o.ok ? rs(o.saving) : "Out") + '</span></div>').join("") + '</div>';
+        return html;
+      }
+
+      /* ---------- ORDER ---------- */
+      const STEPS = [
+        { who: "Cardholder", t: o => o.holderId === "B" ? "You accept as the cardholder" : hl(o.holderId) + " accepts within 5 minutes" },
+        { who: "You", t: o => "You pay " + rs(o.payToday) + " by UPI into escrow" },
+        { who: "Cardholder", t: o => "Cardholder pays " + storeName(o.store) + " " + rs(o.price) + " on their card" },
+        { who: "You", t: () => "You confirm delivery with the parcel code" },
+        { who: "Everyone", t: o => RETURN_DAYS + "-day return window" + (o.deliveredDay != null ? ", until day " + (o.deliveredDay + RETURN_DAYS) : "") },
+        { who: "Payment partner", t: o => "Cardholder repaid " + rs(o.reimburse) + "; their " + rs(o.reward) + " cashback posts on their statement" }];
+      const RET = [
+        { who: "You", t: () => "Return requested here, once" },
+        { who: storeName, t: o => storeName(o.store) + " refunds " + rs(o.price) + " to the cardholder's card" },
+        { who: "Payment partner", t: o => "Your " + rs(o.payToday) + " goes back to your UPI account" }];
+      function stepsHtml(o) {
+        const list = o.returned ? STEPS.slice(0, 4).concat(RET) : STEPS;
+        const seq = o.returned ? ["accepted", "paid", "ordered", "delivered", "returning", "storeRefund", "refunded"] : ["accepted", "paid", "ordered", "delivered", "window", "settled"];
+        const at = seq.indexOf(o.step);
+        return '<ol class="steps">' + list.map((s, i) => {
+          const c = i <= at ? "done" : i === at + 1 ? "now" : "later"; const who = typeof s.who === "function" ? s.who(o.store) : s.who;
+          return '<li class="' + c + '"><span class="dot">' + (i <= at ? '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3"/></svg>' : i + 1) + '</span><div><div class="tx">' + s.t(o) + '</div><div class="who">' + who + '</div></div></li>';
+        }).join("") + '</ol>';
+      }
+      function mpPos(o) {
+        if (["requested", "accepted"].indexOf(o.step) >= 0) return 0;
+        if (o.step === "settled") return 2;
+        if (o.step === "refunded") return 2;
+        return 1;
+      }
+      function moneyPath(o) {
+        const pos = mpPos(o), third = o.returned ? "Back to you" : "Cardholder";
+        const cap = o.step === "refunded" ? ["Your money", "Refunded to UPI"] : pos === 0 ? ["Your money", "Not paid yet"] : pos === 1 ? ["Held since day " + (o.paidDay || 0), o.deliveredDay != null && !o.returned ? "Releases day " + (o.deliveredDay + RETURN_DAYS) : o.returned ? "Returns after store refund" : "Releases after delivery + " + RETURN_DAYS + " days"] : ["Released", "Day " + o.day];
+        const nodes = [["You", 0], ["Escrow", 1], [third, 2]];
+        return '<div class="group mp" role="img" aria-label="Your money is ' + (pos === 0 ? "with you" : pos === 1 ? "held in escrow" : "released") + '"><div class="line"></div><div class="fillx" id="mpFill" data-to="' + pos + '"></div><div class="nodes">' +
+          nodes.map(n => '<div class="node' + (n[1] <= pos ? " on" : "") + (n[1] === pos ? " here" : "") + '"><i></i>' + n[0] + '</div>').join("") + '</div>' +
+          '<div class="cap"><span class="m">' + cap[0] + '</span><b class="num">' + rs(o.payToday) + ' · <span style="font-weight:500">' + cap[1] + '</span></b></div></div>';
+      }
+      function nextBox(o) {
+        const isMe = o.holderId === "B", name = hl(o.holderId); let a = "";
+        if (o.step === "requested") a = isMe ? '<p>Waiting for the cardholder to accept. In this demo, that\'s you.</p><button class="btn p" data-act="toEarn">Respond as Cardholder</button>'
+          : '<p>' + name + ' has 5 minutes to accept. If they don\'t, the room is released and we requote.</p><div class="two eq"><button class="btn t" data-act="simAccept">Simulate Accept</button><button class="btn" data-act="simDecline">Simulate Decline</button></div><button class="btn plain" data-act="simTimeout">Simulate No Response</button>';
+        else if (o.step === "accepted") a = '<p>' + (isMe ? "You" : name) + ' accepted. Pay ' + rs(o.payToday) + '; it\'s held until delivery and the return window end.</p><button class="btn p" data-act="sheetPay">Review and Pay</button>';
+        else if (o.step === "paid") a = isMe ? '<p>Waiting for the cardholder to pay the store. In this demo, that\'s you.</p><button class="btn p" data-act="toEarn">Respond as Cardholder</button>'
+          : '<p>Waiting for ' + name + ' to pay ' + storeName(o.store) + '. If they don\'t, your money comes straight back.</p><button class="btn t" data-act="simOrder">Simulate Store Payment</button>';
+        else if (o.step === "ordered") a = '<p>Enter the code on your parcel to confirm delivery. Demo code: ' + CODE + '.</p><input class="otp" id="otp" inputmode="numeric" maxlength="4" aria-label="Delivery code" autocomplete="one-time-code"><p class="err" id="otpErr" style="margin:0 0 8px"></p><button class="btn p" data-act="deliver">Confirm Delivery</button>';
+        else if (o.step === "delivered") a = '<p>Return window open until <b>day ' + (o.deliveredDay + RETURN_DAYS) + '</b>. One request here covers the store and us.</p><button class="btn p" data-act="settle">Skip to End of Window</button><button class="btn" data-act="return">Request a Return</button>';
+        else if (o.step === "returning") a = '<p>' + storeName(o.store) + ' refunds the cardholder\'s card next. Your money stays held. Any store deduction appears here before you\'re refunded.</p><button class="btn t" data-act="storeRefund">Simulate Store Refund</button>';
+        else if (o.step === "storeRefund") a = '<p>Our payment partner sends your ' + rs(o.payToday) + ' back to UPI.</p><button class="btn t" data-act="refund">Simulate Refund</button>';
+        else if (o.step === "refunded") a = '<p><b>Closed.</b> ' + rs(o.payToday) + ' is back in your UPI account. The cardholder\'s room was released.</p><button class="btn p" data-act="newOrder">Start a New Purchase</button>';
+        else if (o.step === "settled") a = '<p><b>Done.</b> You saved ' + rs(o.saving) + '. The cardholder keeps ' + rs(o.holderNet) + ' once their cashback posts.</p><button class="btn p" data-act="newOrder">Start a New Purchase</button>';
+        return '<div class="next"><div class="k">Next step · day ' + o.day + '</div>' + a + '</div>';
+      }
+      function trackView() {
+        const o = S.order;
+        return '<div class="nav"><button data-act="home">' + BACK + 'Shop</button></div>' +
+          '<p class="kicker">Order CR-' + o.id + ' · ' + storeName(o.store) + '</p><h1 class="lt" style="font-size:28px">' + o.product + '</h1>' +
+          '<div class="delta g" style="margin-bottom:16px">Saving ' + rs(o.saving) + ' through ' + (o.holderId === "B" ? "your own card" : hl(o.holderId) + "'s " + o.card + " card") + '</div>' +
+          moneyPath(o) + '<div style="height:16px"></div>' + nextBox(o) + '<div class="sec">Order progress</div><div class="group">' + stepsHtml(o) + '</div>';
+      }
+
+      /* ---------- EARN ---------- */
+      function walletAmounts() {
+        let locked = 0, unlocked = 0, unlockDay = null;
+        S.history.forEach(o => {
+          if (o.holderId !== "B") return;
+          if (!o.returned && ["ordered", "delivered"].indexOf(o.step) >= 0) { locked += o.reimburse; if (o.deliveredDay != null) unlockDay = o.deliveredDay + RETURN_DAYS; }
+          if (o.step === "settled") unlocked += o.reimburse;
+        });
+        return { locked: locked, unlocked: unlocked - S.withdrawn, unlockDay: unlockDay };
+      }
+      function earnEmpty() {
+        return '<h1 class="lt" style="margin-top:12px">Earn</h1><div class="empty">' + ART + '<h3>Earn from cashback you won\'t use</h3><p>Add a card with unused cashback room. Shoppers send requests; you choose which to take.</p></div>' +
+          '<ul class="ticks"><li>' + TICK + '<span>No card number, expiry or CVV. You pay the store yourself through a secure payment step</span></li><li>' + TICK + '<span>You set the minimum you keep on every order</span></li><li>' + TICK + '<span>Repaid after the ' + RETURN_DAYS + '-day return window, with the date on every order</span></li></ul>' +
+          '<button class="btn p" data-act="addCard">Add a Card</button><p class="foot" style="text-align:center;margin-top:12px">Check your card\'s terms first. Some issuers limit use for others.</p>';
+      }
+      function earnPick() {
+        const q = ((S.form && S.form.q) || "").toLowerCase();
+        const list = Object.values(CARDS).filter(c => !q || (c.name + " " + c.issuer).toLowerCase().indexOf(q) >= 0);
+        return '<div class="nav"><button data-act="earnMain">' + BACK + 'Earn</button></div><h1 class="lt" style="font-size:28px">Add a card</h1>' +
+          '<label class="search">' + SEARCH + '<input id="cq" type="search" placeholder="Search your bank or card" value="' + esc(q) + '" aria-label="Search your bank or card"></label>' +
+          '<div class="sec">Cards we can match</div><div class="group">' + (list.length ? list.map(c => '<button class="row ind" data-act="pickCard" data-key="' + c.key + '"><span class="mini" style="background:' + c.mini + '"></span><span class="t">' + c.name + '<small>' + c.line + '</small></span>' + CHEV + '</button>').join("") : '<div class="row"><span class="t m">No match yet. More cards arrive as issuers approve pilots.</span></div>') + '</div>' +
+          '<p class="foot">Rates from each issuer\'s published terms, checked 28 Nov 2026.</p>';
+      }
+      function earnForm() {
+        const f = S.form, c = CARDS[f.key];
+        const capped = Object.entries(c.buckets).filter(([k, b]) => b.cap != null);
+        const days = ['<option value="last"' + (f.day === "last" ? " selected" : "") + '>Last day</option>'].concat(Array.from({ length: 28 }, (_, i) => '<option value="' + (i + 1) + '"' + (String(f.day) === String(i + 1) ? " selected" : "") + '>' + (i + 1) + '</option>')).join("");
+        return '<div class="nav"><button data-act="addCard">' + BACK + 'Cards</button></div><h1 class="lt" style="font-size:28px">' + c.name + '</h1><p class="kicker">' + c.line + '</p>' +
+          '<div class="sec">Your cycle</div><div class="group">' +
+          '<label class="row"><span class="t">Statement date</span><select class="inline" id="fDay">' + days + '</select></label>' +
+          capped.map(([k, b]) => '<label class="row"><span class="t">' + b.label + ' so far<small>This ' + (b.per === "cycle" ? "statement cycle" : "statement quarter") + ' · cap ' + rs(b.cap) + '</small></span><span class="m">₹</span><input class="inline" id="fE_' + k + '" inputmode="numeric" value="' + (f.earned[k] || 0) + '"></label>').join("") +
+          (capped.length ? "" : '<div class="row"><span class="t m" style="font-size:15px">No cap on this card, so there\'s no room to track. Every order you take is extra income.</span></div>') + '</div>' +
+          '<div class="sec">Your terms</div><div class="group">' +
+          '<label class="row"><span class="t">Minimum you keep per order</span><span class="m">₹</span><input class="inline" id="fMin" inputmode="numeric" value="' + f.min + '"></label>' +
+          (capped.length ? '<label class="row"><span class="t">Room kept for your own shopping</span><span class="m">₹</span><input class="inline" id="fKeep" inputmode="numeric" value="' + f.keep + '"></label>' : "") + '</div>' +
+          (f.err ? '<p class="err">' + f.err + '</p>' : "") +
+          '<div class="callout ok">' + TICK + '<span>We never ask for your card number, expiry or CVV.</span></div>';
+      }
+      function bucketBlock(h, k, b) {
+        const d = { card: { cap: b.cap }, earned: h.earned[k] || 0, reservedForSelf: h.keep, reservedForOrders: h.held[k] || 0 };
+        const room = CR.room(d), pct = n => (100 * n / b.cap).toFixed(1) + "%";
+        const held = d.reservedForOrders, kept = Math.min(h.keep, Math.max(0, b.cap - d.earned - held)), earned = Math.min(d.earned, b.cap);
+        return '<div class="pad"><div class="row" style="padding:0;min-height:0"><span class="t" style="font-weight:600">' + b.label + '</span><span class="num g" style="font-weight:700">' + rs(room) + ' left</span></div>' +
+          '<div class="meter" role="img" aria-label="' + rs(room) + ' of ' + rs(b.cap) + ' left"><i style="width:' + pct(earned) + ';background:var(--m1)"></i><i style="width:' + pct(held) + ';background:var(--m2)"></i><i style="width:' + pct(kept) + ';background:var(--m3)"></i><i style="width:' + pct(room) + ';background:var(--acc)"></i></div>' +
+          '<div class="legend"><span><i class="sw" style="background:var(--m1)"></i>Earned</span><b class="num">' + rs(earned) + '</b><span><i class="sw" style="background:var(--m2)"></i>Held for orders</span><b class="num">' + rs(held) + '</b><span><i class="sw" style="background:var(--m3)"></i>Kept for you</span><b class="num">' + rs(kept) + '</b><span><i class="sw" style="background:var(--acc)"></i>Shareable</span><b class="num g">' + rs(room) + '</b></div>' +
+          '<p class="foot" style="margin:12px 0 0">' + (b.per === "cycle" ? "Resets " + resetDate(h.day) + ", in " + daysLeft(h.day) + " days" : "Resets with your statement quarter") + '</p></div>';
+      }
+      function earnMain() {
+        const h = me(), c = CARDS[h.cardKey], o = S.order;
+        const capped = Object.entries(c.buckets).filter(([k, b]) => b.cap != null);
+        let req = "";
+        if (o && o.holderId === "B" && o.step === "requested") req = '<div class="next" style="margin-bottom:24px"><div class="k">New request · respond within 5 minutes</div><div style="font-size:20px;font-weight:700;margin:8px 0 4px">' + o.product + '</div><div class="m" style="font-size:15px">' + storeName(o.store) + ' · <span class="num">' + rs(o.price) + '</span></div>' +
+          '<div class="group" style="background:var(--bg);margin:16px 0">' + [["You keep", rs(o.holderNet), "g"], ["You pay " + storeName(o.store) + " on your card", rs(o.price), ""], ["Repaid after the return window, about day " + (2 + RETURN_DAYS), rs(o.reimburse), ""], ["Cashback on your statement", rs(o.reward), ""]].map(r => '<div class="row"><span class="t" style="font-size:15px">' + r[0] + '</span><span class="v b ' + r[2] + '">' + r[1] + '</span></div>').join("") + '</div>' +
+          '<p style="font-size:15px;margin:0 0 16px;color:var(--ink2);line-height:1.45">Pay your card bill on time even if repayment is late, or you may pay interest. If the buyer returns it, the store refunds your card. The buyer never sees your name or card.</p><div class="two eq"><button class="btn p" data-act="accept">Accept</button><button class="btn" data-act="decline">Decline</button></div></div>';
+        else if (o && o.holderId === "B" && o.step === "paid") req = '<div class="next" style="margin-bottom:24px"><div class="k">Action needed</div><div style="font-size:20px;font-weight:700;margin:8px 0">Pay for order CR-' + o.id + '</div><p>The buyer\'s ' + rs(o.payToday) + ' is in escrow. Pay ' + storeName(o.store) + ' ' + rs(o.price) + ' with your ' + c.name + ' card through our secure payment step.</p><button class="btn p" data-act="order">I\'ve Paid the Store</button></div>';
+        else if (o && o.holderId === "B" && live()) req = '<div class="group" style="margin-bottom:24px"><div class="row"><span class="t">Order CR-' + o.id + ' in progress<small>' + rs(o.reward) + ' of your room is held for it</small></span></div></div>';
+        const face = '<div class="cardface" style="background:' + c.grad + '"><div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1"><span class="i">' + c.issuer + '</span><span class="i">' + (h.available ? "Taking requests" : "Paused") + '</span></div><span class="chip"></span><div style="position:relative;z-index:1"><div class="n">' + c.name + '</div><div class="i" style="margin-top:4px">Added without a card number</div></div></div>';
+        const soon = capped.find(([k, b]) => b.per === "cycle");
+        let urgency = "";
+        if (soon && daysLeft(h.day) <= 3) { const d = derive(h, "amazon"); const room = CR.room(d); if (room > 0) urgency = '<div class="callout">' + CLOCK + '<span><b>' + rs(room) + ' of room resets in ' + daysLeft(h.day) + ' days.</b> Unused room is lost on ' + resetDate(h.day) + '; taking a request now earns from it.</span></div>'; }
+        const rooms = capped.length ? '<div class="sec">Cashback room</div><div class="group">' + capped.map(([k, b]) => bucketBlock(h, k, b)).join('<div style="border-top:.5px solid var(--sep);margin-left:16px"></div>') + '</div>'
+          : '<div class="sec">Cashback room</div><div class="group pad"><b>No cap on this card</b><p class="foot" style="margin:6px 0 0">You lose nothing by sharing it, so every accepted order is extra income. Cashback arrives as Amazon Pay balance.</p></div>';
+        const w = walletAmounts();
+        const wal = '<div class="sec" id="wallet">Wallet</div><div class="group"><div class="wal"><div><span class="m" style="font-size:13px">Locked</span><b class="num">' + rs(w.locked) + '</b><span class="m" style="font-size:13px">' + (w.locked ? (w.unlockDay ? "Unlocks day " + w.unlockDay : "Unlocks after return window") : "Nothing pending") + '</span></div><div><span class="m" style="font-size:13px">Ready to withdraw</span><b class="num g">' + rs(Math.max(0, w.unlocked)) + '</b><span class="m" style="font-size:13px">To your bank</span></div></div>' +
+          '<button class="row" data-act="withdraw"' + (w.unlocked > 0 ? "" : " disabled") + ' style="color:var(--acc);border-top:.5px solid var(--sep);' + (w.unlocked > 0 ? "" : "opacity:.4") + '"><span class="t">Withdraw to Bank</span></button></div><p class="foot" id="wMsg">Card cashback comes from your bank on your statement, not into this wallet.</p>';
+        const terms = '<div class="sec">Your terms</div><div class="group">' +
+          '<label class="row"><span class="t">Take requests</span><input type="checkbox" class="tog" id="avail"' + (h.available ? " checked" : "") + '></label>' +
+          '<label class="row"><span class="t">Minimum you keep per order</span><span class="m">₹</span><input class="inline" id="minPay" inputmode="numeric" value="' + h.min + '"></label>' +
+          (capped.length ? '<label class="row"><span class="t">Room kept for your own shopping</span><span class="m">₹</span><input class="inline" id="keep" inputmode="numeric" value="' + h.keep + '"></label>' : "") +
+          '<button class="row" data-act="saveTerms" style="color:var(--acc)"><span class="t">Save Terms</span></button></div><p class="foot" id="termsMsg">Changes apply to new requests.</p>';
+        const led = '<div class="sec">Settled orders</div><div class="group">' + (S.ledger.length ? S.ledger.map(l => '<div class="row"><span class="t">CR-' + l.id + ' · ' + l.product + '</span><span class="v b g">+' + rs(l.net) + '</span></div>').join("") : '<div class="row"><span class="t m" style="font-size:15px">Nothing settled yet. Send yourself a request from Shop.</span></div>') + '</div>';
+        return '<h1 class="lt" style="margin:12px 0 16px">Earn</h1>' + req + face + urgency + rooms + wal + terms + led +
+          '<button class="btn d" data-act="removeCard" style="margin-top:24px"' + (live() && S.order.holderId === "B" ? " disabled" : "") + '>Remove Card</button>';
+      }
+      const earnView = () => me() ? earnMain() : S.earn === "pick" ? earnPick() : S.earn === "form" ? earnForm() : earnEmpty();
+
+      /* ---------- ORDERS + ACCOUNT ---------- */
+      const STATUS = { requested: ["Waiting for cardholder", "a"], accepted: ["Accepted", "a"], paid: ["In escrow", "a"], ordered: ["Ordered", "a"], delivered: ["Return window open", "a"], settled: ["Settled", ""], returning: ["Return requested", "r"], storeRefund: ["Refund in progress", "r"], refunded: ["Refunded", "n"], declined: ["Declined", "n"], expired: ["No response", "n"], cancelled: ["Cancelled", "n"] };
+      function ordersView() {
+        const head = '<h1 class="lt" style="margin:12px 0 16px">Orders</h1>';
+        if (!S.history.length) return head + '<div class="empty">' + ART + '<h3>No orders yet</h3><p>Pick something in Shop to compare ways to pay.</p></div><div style="height:24px"></div><button class="btn p" data-tab="shop">Go to Shop</button>';
+        const saved = S.history.filter(o => o.step === "settled").reduce((s, o) => s + o.saving, 0);
+        return head + '<div class="group pad" style="display:flex;justify-content:space-between;align-items:center"><span><span class="m" style="font-size:13px">Saved in November</span><br><b class="num g" style="font-size:28px">' + rs(saved) + '</b></span><span class="m" style="font-size:15px">' + S.history.length + ' order' + (S.history.length > 1 ? "s" : "") + '</span></div>' +
+          '<div class="sec">November 2026</div><div class="group">' + S.history.slice().reverse().map(o => {
+            const st = STATUS[o.step], cur = o === S.order;
+            return '<button class="row ind" ' + (cur ? 'data-act="openOrder"' : 'disabled style="cursor:default"') + '><span class="ava">' + o.product[0] + '</span><span class="t" style="font-size:15px">' + o.product + '<small style="font-size:13px">' + storeName(o.store) + ' · CR-' + o.id + ' · via ' + (o.holderId === "B" ? "your card" : hl(o.holderId)) + '</small><span class="badge ' + st[1] + '" style="margin-top:6px">' + st[0] + '</span></span>' +
+              '<span class="v b num" style="text-align:right">' + (o.step === "settled" ? '<span class="g">+' + rs(o.saving) + '</span>' : ["declined", "expired", "refunded"].indexOf(o.step) >= 0 ? '<span class="m">₹0</span>' : rs(o.payToday)) + '</span>' + (cur ? CHEV : "") + '</button>';
+          }).join("") + '</div>';
+      }
+      const FAQ = [
+        ["Is my own card ever the better choice?", "Yes, and we say so. Every quote checks your own way of paying first. If no cardholder beats it, we charge nothing."],
+        ["Do I request a return in two places?", "No. Request it once on the order before the last date shown there."],
+        ["When do I get money back after a return?", "After the store refunds the cardholder's card. The order shows who acts next, and your money stays held until then. It goes back to where you paid from."],
+        ["What if the store keeps a fee on a return?", "Any deduction appears on the order before your refund. Our ₹50 fee is always waived on returns."],
+        ["What if the cardholder doesn't respond or pay?", "A request expires after 5 minutes and the room is released. If they accept but don't pay the store, your money comes straight back."],
+        ["Does the cardholder see my details?", "No. They see the item and price only. You never see their name or card."],
+        ["Do you store card numbers?", "No. Cardholders add their cycle and terms only, and pay the store themselves through a secure payment step."],
+        ["Is this allowed by my bank?", "Some card terms limit use for other people. A live version runs only as a pilot approved by the bank and the store."]];
+      function accountView() {
+        const t = document.documentElement.dataset.theme || "system";
+        return '<h1 class="lt" style="margin:12px 0 16px">Account</h1><div class="group"><div class="row" style="padding:16px"><span class="ava" style="width:56px;height:56px;font-size:20px;background:linear-gradient(135deg,#7c3aed,#0e7490);color:#fff">SM</span><span class="t" style="font-size:20px;font-weight:600">Sanjana<small>Demo account</small></span></div></div>' +
+          '<div class="sec">How it works</div><div class="group"><ol class="how"><li><span class="n">1</span><span><b>Compare.</b> <span class="m">We check your own way of paying against cardholders with unused cashback room.</span></span></li><li><span class="n">2</span><span><b>Pay into escrow.</b> <span class="m">A cardholder pays the store on their card; the order stays in your name.</span></span></li><li><span class="n">3</span><span><b>Settle.</b> <span class="m">After delivery and the return window, the cardholder is repaid and keeps their share.</span></span></li></ol></div>' +
+          '<div class="sec">Questions</div><div class="group">' + FAQ.map(f => '<details><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join("") + '</div>' +
+          '<div class="sec">Demo controls</div><div class="group pad"><div class="seg" role="radiogroup" aria-label="Appearance (demo only)" style="margin:0">' + ["system", "light", "dark"].map(k => '<button role="radio" data-theme-set="' + k + '" aria-checked="' + (t === k) + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join("") + '</div><p class="foot" style="margin:8px 0 0">For reviewers only. The shipped app follows your iPhone\'s setting.</p></div>' +
+          '<div class="group" style="margin-top:16px"><button class="row" data-act="resetAll" style="color:var(--r)"><span class="t">Reset Demo</span></button></div>' +
+          '<p class="legal">Card terms from issuer pages, checked 28 Nov 2026. Not affiliated with Amazon, Flipkart, Myntra, SBI Card, Axis Bank or ICICI Bank.</p>';
+      }
+
+      /* ---------- timers ---------- */
+      const T = []; function later(ms, fn) { T.push(setTimeout(fn, ms)); }
+      function clearT() { while (T.length) clearTimeout(T.pop()); }
+      const screenFor = o => ["requested", "accepted"].indexOf(o.step) >= 0 ? "match" : o.step === "paid" ? "placing" : "track";
+      const DOMAIN = { amazon: "amazon.in", flipkart: "flipkart.com", myntra: "myntra.com" };
+      const LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+      const LOCKS = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+      const MARK = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10M7 10h10M13.5 6c2.8 0 2.8 8 0 8H8l7 6"/></svg>';
+      const XI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      function tick() { const el = $("cd"); if (!el || !S.deadline) return; const left = Math.max(0, Math.round((S.deadline - Date.now()) / 1000)); el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); if (left === 0 && S.order && S.order.step === "requested") lost("expired"); }
+      function hooks() {
+        const o = S.order;
+        if (S.tab === "shop" && S.screen === "match" && o && o.step === "requested" && o.holderId !== "B" && !o.autoT) { o.autoT = 1; later(3400, () => { if (S.order === o && o.step === "requested") { o.step = "accepted"; S.deadline = 0; if (S.tab === "shop" && S.screen === "match") render(); } }); }
+        if (S.tab === "shop" && S.screen === "match" && o && o.step === "accepted" && !S.payPrompted) { S.payPrompted = true; later(1300, () => { if (S.order === o && o.step === "accepted" && S.screen === "match" && S.tab === "shop") openSheet("pay"); }); }
+        tick(); counts(document.getElementById("view"));
+      }
+      function counts(root) {
+        root.querySelectorAll("[data-count]").forEach(el => {
+          const to = Number(el.dataset.count), from = Number(el.dataset.from || 0); if (matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) { el.textContent = rs(to); return; }
+          const t0 = performance.now(), d = 700; const f = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = rs(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+        });
+      }
+      function progBar(i) { return '<div class="prog" aria-label="Step ' + (i + 1) + ' of 3">' + ["Cart", "Check price", "Pay"].map((l, k) => '<div class="' + (k <= i ? "on" : "") + (k === i + 1 ? " cur" : "") + '"><i></i>' + l + '</div>').join("") + '</div>'; }
+      function handoffView() {
+        const p = product(), st = storeName(p.store);
+        return '<div class="handoff"><div class="ring"><svg class="arc" viewBox="0 0 232 232"><circle cx="116" cy="116" r="100" fill="none" stroke="var(--fill)" stroke-width="5"/><circle cx="116" cy="116" r="100" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150 480"/></svg>' +
+          '<span class="end l">' + MARK + '</span><span class="mid">' + LOCK + '</span><span class="end r">' + st + '</span></div>' +
+          '<h2>Opening ' + st + '</h2><p>A secure window inside Cashback Room</p>' +
+          '<div class="group" style="width:100%;text-align:left"><div class="row"><span class="t" style="font-size:15px">Sign in to ' + st + ' if asked<small>We never see your password</small></span></div><div class="row"><span class="t" style="font-size:15px">We read only your cart total<small>Your saving is checked before you pay</small></span></div></div></div>';
+      }
+      function storeView() {
+        const p = product(), st = storeName(p.store), total = p.price * S.qty;
+        const offers = Object.values(CARDS).map(c => { const r = c.rates[p.store]; return '<div class="row ind"><span class="mini" style="background:' + c.mini + '"></span><span class="t" style="font-size:15px">' + c.name + '<small>' + r.r + '% back on ' + st + '</small></span><span class="badge ' + (r.r >= 5 ? "" : "n") + '">' + r.r + '%</span></div>'; }).join("");
+        return '<div class="browser"><button class="x" data-act="home" aria-label="Close store">' + XI + '</button><div class="addr">' + LOCKS + '<b>' + DOMAIN[p.store] + '</b>/cart</div></div>' + progBar(0) +
+          '<p class="foot" style="margin:8px 0 16px;text-align:center">Simulated store page for this prototype</p>' +
+          '<div class="group pad"><div style="display:flex;gap:12px;align-items:center"><span class="art" style="width:72px;height:72px;margin:0;flex:none;background:' + p.tint + '">' + icon(p.icon, p.ink) + '</span><div style="flex:1"><div style="font-weight:600;line-height:1.25">' + p.name + '</div><div class="m" style="font-size:13px;margin:2px 0 8px">' + p.cat + ' · In stock</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><span class="qty"><button data-act="qtyM" aria-label="Fewer"' + (S.qty <= 1 ? " disabled" : "") + '>−</button><span aria-live="polite">' + S.qty + '</span><button data-act="qtyP" aria-label="More"' + (S.qty >= 3 ? " disabled" : "") + '>+</button></span><b class="num">' + rs(total) + '</b></div></div></div></div>' +
+          '<div class="group" style="margin-top:12px"><div class="row"><span class="t">Subtotal (' + S.qty + ' item' + (S.qty > 1 ? "s" : "") + ')</span><span class="v b">' + rs(total) + '</span></div><div class="row"><span class="t" style="font-size:15px">Deliver to Sanjana<small>Satpura House, IIT Delhi</small></span><span class="v">Free</span></div></div>' +
+          '<div class="sec">Card offers on ' + st + '</div><div class="group">' + offers + '</div><p class="foot">Don\'t hold these cards? Someone with unused room might.</p>';
+      }
+      function scanPanel() {
+        const p = product(), total = p.price * S.qty, q = S.quote, n = q && q.ok ? q.ranked.length : 0;
+        const rows = [["Reading your cart", "Cart total " + rs(total)], ["Checking card offers", "3 cards checked on " + storeName(p.store)], ["Finding cardholders with room", n ? n + " can help with this order" : "Checking your own way first"]];
+        return '<div class="ov" role="status" aria-live="polite"><div class="ovp">' + rows.map((r, i) => {
+          const k = i + 1, state = S.scan > k ? "ok" : S.scan === k ? "run" : "wait";
+          return '<div class="row' + (state === "wait" ? " pend" : "") + '"><span class="st ' + (state === "ok" ? "ok" : state === "wait" ? "wait" : "") + '">' + (state === "ok" ? '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3"/></svg>' : state === "run" ? '<span class="spin"></span>' : "") + '</span><span class="t" style="font-size:15px">' + (state === "ok" ? r[1] : r[0]) + '</span></div>';
+        }).join("") + '</div></div>';
+      }
+      function resultSheet() {
+        const q = S.quote, p = product(), st = storeName(p.store);
+        if (!q || !q.ok) return '<div class="grab"></div><h3 id="sheetTitle">Couldn\'t price this cart</h3><p class="err">' + (q ? q.errors.join(" ") : "") + '</p><button class="btn" data-act="closeSheet">Close</button>';
+        const w = q.winner, sh = q.shared, ow = own(), ownLbl = ow.label.replace(" card", ""), orate = ownRate(ow, p.store);
+        let h = '<div class="grab"></div>';
+        if (S.declined.length) h += '<div class="callout" style="margin:0 0 12px">' + CLOCK + '<span>' + S.note + ' Here is the next best option.</span></div>';
+        if (w) h += '<p class="kicker" id="sheetTitle">Buy through ' + (w.id === "B" ? "your" : hl(w.id) + "'s") + ' ' + w.card + ' card</p><div class="buy num" data-count="' + sh.payToday + '" data-from="' + q.price + '">' + rs(sh.payToday) + '</div>' +
+          '<div style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><span class="m num" style="text-decoration:line-through;font-size:15px">' + st + ' price ' + rs(q.price) + '</span><span class="badge num">Save ' + rs(w.saving) + '</span></div>';
+        else h += '<p class="kicker" id="sheetTitle">Best way to pay</p><div class="buy">Your own way</div><p class="m" style="font-size:15px;margin:4px 0 16px">No cardholder beats ' + ownLbl + ' on this order. Pay on ' + st + ' as usual; we charge nothing.</p>';
+        h += '<div class="group"><button class="row" data-act="toggleOwn" aria-expanded="' + S.ownOpen + '"><span class="t">Compared with your own way<small>' + ownLbl + (orate ? " · " + orate + "% back later" : " · no cashback") + '</small></span><span class="v" style="color:var(--acc)">' + (S.ownOpen ? "Done" : "Change") + '</span></button>' +
+          (S.ownOpen ? OWN.map(o => { const r = ownRate(o, p.store), sel = o.id === S.ownId; return '<button class="row" role="radio" aria-checked="' + sel + '" data-own="' + o.id + '" style="padding-left:32px"><span class="t" style="font-size:15px">' + o.label + '<small>' + (r ? r + "% back on " + st : "No cashback here") + '</small></span>' + (sel ? CHECK : "") + '</button>'; }).join("") : "") + '</div>';
+        if (w) {
+          h += '<div class="sec">Steps to buy</div><div class="group"><ol class="steps4"><li>Send the request; the cardholder\'s room is held for you</li><li>' + (w.id === "B" ? "You accept" : hl(w.id) + " accepts") + ' within 5 minutes</li><li>You pay ' + rs(sh.payToday) + ' by UPI into escrow</li><li>They pay ' + st + '; order and invoice stay in your name</li></ol></div>' +
+            '<button class="btn plain" data-act="details" style="margin-top:4px">How This Price Works</button>' +
+            '<button class="btn p" data-act="request">Request · Save ' + rs(w.saving) + '</button><button class="btn plain" data-act="ownway">Pay on ' + st + ' Myself</button>';
+        } else h += '<div style="height:16px"></div><button class="btn p" data-act="ownway">Pay on ' + st + ' Myself</button><button class="btn plain" data-act="details">See Every Option</button>';
+        return h;
+      }
+      function matchView() {
+        const o = S.order, acc = o.step === "accepted", isMe = o.holderId === "B", nm = isMe ? "You" : hl(o.holderId);
+        return progBar(1) + '<div class="match"><div class="radar' + (acc ? " ok" : "") + '" aria-hidden="true"><i></i><i></i><i></i><span class="face">' + (acc ? '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : nm[0]) + '</span></div>' +
+          '<h2>' + (acc ? nm + " accepted" : isMe ? "Waiting for you, as cardholder" : "Asking " + nm) + '</h2><p>' + o.card + ' card · saves you ' + rs(o.saving) + '</p>' +
+          (acc ? '<div class="cd"><span class="spin" style="width:16px;height:16px"></span>Opening payment</div>' : '<div class="cd">' + CLOCK.replace('viewBox', 'width="18" height="18" viewBox') + '<span><b id="cd">5:00</b> left to accept</span></div>') +
+          (acc ? "" : isMe ? '<button class="btn p" data-act="toEarn">Respond as Cardholder</button><button class="btn plain" data-act="cancelReq">Cancel Request</button>'
+            : '<p class="foot" style="margin:0 0 12px">Demo: they accept in a few seconds. Try another outcome:</p><div class="two eq" style="width:100%"><button class="btn" data-act="simDecline">Decline</button><button class="btn" data-act="simTimeout">No Response</button></div><button class="btn plain" data-act="cancelReq">Cancel Request</button>') + '</div>';
+      }
+      function placingView() {
+        const o = S.order, isMe = o.holderId === "B", nm = isMe ? "You" : hl(o.holderId), st = storeName(o.store);
+        const rows = [["ok", rs(o.payToday) + " held in escrow", "Released only after the return window"], ["run", nm + (isMe ? " pay " : " is paying ") + st + " " + rs(o.price), "On their " + o.card + " card"], ["wait", "Order placed in your name", "Invoice and delivery to you"]];
+        return progBar(2) + '<div class="match" style="padding-top:32px"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><span class="face"><span class="spin" style="width:40px;height:40px;border-width:4px"></span></span></div><h2>Placing your order</h2><p>' + st + ' · ' + o.product + '</p></div>' +
+          '<div class="group ovp" style="box-shadow:none;animation:none">' + rows.map(r => '<div class="row' + (r[0] === "wait" ? " pend" : "") + '"><span class="st ' + (r[0] === "ok" ? "ok" : r[0] === "wait" ? "wait" : "") + '">' + (r[0] === "ok" ? '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3"/></svg>' : r[0] === "run" ? '<span class="spin"></span>' : "") + '</span><span class="t" style="font-size:15px">' + r[1] + '<small style="font-size:13px">' + r[2] + '</small></span></div>').join("") + '</div>' +
+          (isMe ? '<div style="height:16px"></div><button class="btn p" data-act="toEarn">Respond as Cardholder</button>' : "");
+      }
+      function successView() {
+        const o = S.order, st = storeName(o.store);
+        return '<div class="done"><svg class="ck" viewBox="0 0 112 112" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="56" r="50" stroke="var(--acc)" stroke-width="6"/><path d="M34 57l15 15 30-32" stroke="var(--acc)" stroke-width="7"/></svg>' +
+          '<h2>Order placed on ' + st + '</h2><p class="num">Paid ' + rs(o.payToday) + ' · you saved ' + rs(o.saving) + '</p>' +
+          '<div class="group"><div class="row"><span class="t" style="font-size:15px">Delivered by ' + st + ' to you<small>Satpura House, IIT Delhi</small></span></div><div class="row"><span class="t" style="font-size:15px">Invoice and warranty in your name</span></div><div class="row"><span class="t" style="font-size:15px">Your money stays in escrow<small>Until the ' + RETURN_DAYS + '-day return window ends</small></span></div></div></div>';
+      }
+
+      /* ---------- sheet ---------- */
+      function openSheet(kind) {
+        S.sheet = kind; const sh = $("sheet"), sc = $("scrim"); let h = "";
+        clearTimeout(sheetT);
+        if (kind === "result") h = resultSheet();
+        else if (kind === "pay") {
+          const o = S.order;
+          h = '<div class="grab"></div><h3 id="sheetTitle">Pay ' + rs(o.payToday) + '</h3><p class="foot" style="margin:0 0 16px">for ' + o.product + ' on ' + storeName(o.store) + '</p><div class="group">' +
+            [["You pay now by UPI", rs(o.payToday)], ["Held by our payment partner until", "Return window ends"], ["Cardholder pays " + storeName(o.store), rs(o.price)], ["If you return it", "All " + rs(o.payToday) + " back"]].map(r => '<div class="row"><span class="t" style="font-size:15px">' + r[0] + '</span><span class="v b" style="font-size:15px">' + r[1] + '</span></div>').join("") + '</div>' +
+            '<div style="height:20px"></div><button class="btn p" data-act="pay">Pay ' + rs(o.payToday) + '</button><button class="btn plain" data-act="closeSheet">Cancel</button>';
+        }
+        else if (kind === "how") h = '<div class="grab"></div><h3 id="sheetTitle">How we price</h3><div class="group" style="margin-top:12px"><ol class="how"><li><span class="n">1</span><span class="m">We work out what your own way of paying costs after its cashback.</span></li><li><span class="n">2</span><span class="m">For each cardholder, cashback is capped by the room left on their card. Their minimum and our ₹' + FEE + ' fee come out first.</span></li><li><span class="n">3</span><span class="m">We show the best shared card only if it beats your own way. A tie goes to you.</span></li></ol></div><div style="height:20px"></div><button class="btn p" data-act="closeSheet">Got It</button>';
+        sh.innerHTML = h; counts(sh); sh.hidden = false; sc.hidden = false; requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); const b = sh.querySelector(".btn"); if (b) b.focus(); });
+      }
+      let sheetT = 0;
+      function closeSheet() { S.sheet = null; S.ownOpen = false; const sh = $("sheet"), sc = $("scrim"); sh.classList.remove("on"); sc.classList.remove("on"); clearTimeout(sheetT); sheetT = setTimeout(() => { sh.hidden = true; sc.hidden = true; }, 300); }
+      function refreshSheet() { if (S.sheet === "result") { $("sheet").innerHTML = resultSheet(); } }
+
+      /* ---------- render ---------- */
+      function dock() {
+        if (S.tab !== "shop") return S.tab === "earn" && !me() && S.earn === "form" ? '<button class="btn p" data-act="saveCard">Add Card</button>' : "";
+        if (S.screen === "item") return '<button class="btn p" data-act="compare">Compare Ways to Pay</button>';
+        if (S.screen === "store") return (S.coach ? '<div class="coach">Tap before you pay. We check your own card first, then cardholders.<button data-act="coachX" aria-label="Dismiss tip">×</button></div>' : "") + '<button class="btn p" data-act="scan">Check Cashback Room Price</button>';
+        if (S.screen === "success") return '<button class="btn p" data-act="track">Track Order</button>';
+        if (S.screen === "quote" && S.quote && S.quote.ok) {
+          const w = S.quote.winner;
+          return w ? '<div class="two"><button class="btn" data-act="ownway">Pay My Way</button><button class="btn p" data-act="request">Request · Save ' + rs(w.saving) + '</button></div>' : '<button class="btn p" data-act="ownway">Pay My Own Way</button>';
+        }
+        return "";
+      }
+      function shopView() {
+        const sc = S.screen, o = S.order;
+        if (sc === "handoff") return handoffView();
+        if (sc === "store") return storeView();
+        if (sc === "match" && o) return matchView();
+        if (sc === "placing" && o) return placingView();
+        if (sc === "success" && o) return successView();
+        if (sc === "item") return itemView();
+        if (sc === "quote" && S.quote) return quoteView();
+        if (sc === "track" && o) return trackView();
+        return homeView();
+      }
+      function render(anim) {
+        const v = $("view");
+        v.innerHTML = S.tab === "earn" ? earnView() : S.tab === "orders" ? ordersView() : S.tab === "account" ? accountView() : shopView();
+        v.classList.remove("a-push", "a-pop", "a-fade"); if (anim) { void v.offsetWidth; v.classList.add("a-" + anim); }
+        $("ov").hidden = !(S.scan > 0 && S.tab === "shop"); if (S.scan > 0) $("ov").innerHTML = scanPanel();
+        hooks();
+        $("dock").innerHTML = dock();
+        v.style.paddingBottom = $("dock").innerHTML ? "200px" : "130px";
+        document.querySelectorAll(".tabbar button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+        const t = document.documentElement.dataset.theme || "system";
+        document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.themeSet === t)));
+        const o = S.order; $("pip").hidden = !(o && o.holderId === "B" && (o.step === "requested" || o.step === "paid"));
+        const f = $("mpFill");
+        if (f) {
+          const to = Number(f.dataset.to), from = S.mpFrom == null ? to : S.mpFrom, w = p => "calc((100% - 88px) * " + (p / 2) + ")";
+          f.style.width = w(from); requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = w(to); })); S.mpFrom = to;
+        }
+        else S.mpFrom = null;
+      }
+      function go(tab) { S.tab = tab; if (tab === "shop" && live() && S.screen !== "success") S.screen = screenFor(S.order); render("fade"); scrollTop(); }
+      function step(s, days) { S.order.step = s; S.order.day += days || 0; render(); }
+      function readPrice() { const v = $("price") ? $("price").value.trim() : String(S.price); if (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 1000000) return null; return Number(v); }
+      function hold(h, b, amt) { h.held[b] = Math.max(0, (h.held[b] || 0) + amt); }
+      function makeOrder() {
+        const q = S.quote, w = q.winner, sh = q.shared, p = product(), h = holder(w.id), d = derive(h, p.store);
+        if (w.reward > CR.room(d)) throw new Error("Room changed since the quote; requote needed");
+        hold(h, d.bucket, w.reward);
+        S.order = { id: S.nextOrder++, product: p.name, store: p.store, price: q.price, holderId: w.id, card: CARDS[h.cardKey].name, bucket: d.bucket, capped: d.capped, reward: w.reward, saving: w.saving, payToday: sh.payToday, reimburse: sh.holderReimbursed, holderNet: sh.holderNet, step: "requested", day: 0, returned: false, deliveredDay: null, paidDay: null };
+        S.history.push(S.order); S.screen = "match"; S.tab = "shop"; S.mpFrom = null; S.deadline = Date.now() + 300000; S.payPrompted = false;
+      }
+      function lost(kind) {
+        const o = S.order, h = holder(o.holderId); if (h) hold(h, o.bucket, -o.reward);
+        o.step = kind; S.note = (o.holderId === "B" ? "You, as cardholder," : hl(o.holderId)) + (kind === "expired" ? " didn't respond in 5 minutes." : " declined.");
+        S.declined.push(o.holderId); S.lost[o.holderId] = kind; S.order = null; S.deadline = 0; runQuote(); S.screen = "store"; S.tab = "shop"; S.qtab = "compare"; render("fade"); scrollTop(); later(250, () => openSheet("result"));
+      }
+      function reset() { clearT(); if (S.sheet) closeSheet(); S.order = null; S.quote = null; S.declined = []; S.lost = {}; S.screen = "home"; S.tab = "shop"; S.msg = ""; S.scan = 0; S.qty = 1; S.deadline = 0; render("pop"); scrollTop(); }
+      function setTheme(t) { if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; try { localStorage.setItem("cr-theme", t); } catch (e) { } render(); }
+      const A = {
+        home() { clearT(); if (S.sheet) closeSheet(); S.scan = 0; if (live()) S.screen = screenFor(S.order); else { S.screen = "home"; S.declined = []; S.lost = {}; } render("pop"); scrollTop(); },
+        openItem(el) {
+          if (live()) { S.screen = screenFor(S.order); render("push"); return; } S.productId = el.dataset.id; S.qty = 1; S.price = product().price; S.msg = ""; S.declined = []; S.lost = {}; S.screen = "handoff"; render("push"); scrollTop();
+          later(1900, () => { if (S.screen === "handoff") { S.screen = "store"; if (S.tab === "shop") render("fade"); } });
+        },
+        scan() {
+          S.coach = false; S.price = product().price * S.qty; S.declined = []; S.lost = {}; S.scan = 1; render();
+          later(800, () => { S.scan = 2; render(); }); later(1600, () => { S.scan = 3; runQuote(); render(); });
+          later(2500, () => { S.scan = 0; render(); openSheet("result"); });
+        },
+        coachX() { S.coach = false; render(); },
+        qtyM() { if (S.qty > 1) { S.qty--; render(); } }, qtyP() { if (S.qty < 3) { S.qty++; render(); } },
+        toggleOwn() { S.ownOpen = !S.ownOpen; refreshSheet(); },
+        details() { closeSheet(); S.qtab = "compare"; S.screen = "quote"; render("push"); scrollTop(); },
+        cancelReq() { const o = S.order, h = holder(o.holderId); if (h) hold(h, o.bucket, -o.reward); o.step = "cancelled"; S.order = null; S.deadline = 0; clearT(); S.screen = "store"; render("pop"); later(250, () => openSheet("result")); },
+        track() { S.screen = "track"; render("push"); scrollTop(); },
+        item() { S.screen = "store"; render("pop"); scrollTop(); later(200, () => openSheet("result")); },
+        compare() {
+          const n = readPrice(); if (n === null) { S.msg = "Enter a whole-rupee price between ₹1 and ₹10,00,000."; render(); return; }
+          S.msg = ""; S.price = n; S.declined = []; S.lost = {}; S.qtab = "compare"; runQuote(); S.screen = "quote"; render(); scrollTop();
+        },
+        ownway: reset,
+        request() { if (S.sheet) closeSheet(); try { makeOrder(); } catch (e) { runQuote(); render(); openSheet("result"); return; } render("push"); scrollTop(); },
+        toEarn() { go("earn"); },
+        openOrder() { S.tab = "shop"; S.screen = screenFor(S.order); render("push"); scrollTop(); },
+        simAccept() { S.order.step = "accepted"; S.deadline = 0; render(); }, simDecline() { lost("declined"); }, simTimeout() { lost("expired"); },
+        accept() { S.order.step = "accepted"; S.deadline = 0; go("shop"); }, decline() { lost("declined"); },
+        sheetPay() { openSheet("pay"); }, sheetHow() { openSheet("how"); }, closeSheet: closeSheet,
+        pay() {
+          closeSheet(); const o = S.order; o.paidDay = o.day; o.step = "paid"; S.screen = "placing"; render("fade"); scrollTop();
+          if (o.holderId !== "B") later(2800, () => { if (S.order === o && o.step === "paid") { o.step = "ordered"; S.screen = "success"; if (S.tab === "shop") render("fade"); } });
+        },
+        order() { S.order.step = "ordered"; S.screen = "success"; go("shop"); },
+        simOrder() { step("ordered"); },
+        deliver() { if ($("otp").value.trim() !== CODE) { $("otpErr").textContent = "That code doesn't match. Use " + CODE + " in this demo."; return; } S.order.deliveredDay = S.order.day + 2; step("delivered", 2); },
+        settle() {
+          const o = S.order, h = holder(o.holderId); if (h) { hold(h, o.bucket, -o.reward); if (o.capped) h.earned[o.bucket] = (h.earned[o.bucket] || 0) + o.reward; }
+          if (o.holderId === "B") S.ledger.unshift({ id: o.id, product: o.product, net: o.holderNet }); step("settled", RETURN_DAYS);
+        },
+        "return"() { S.order.returned = true; step("returning", 1); },
+        storeRefund() { step("storeRefund", 3); },
+        refund() { const o = S.order, h = holder(o.holderId); if (h) hold(h, o.bucket, -o.reward); step("refunded", 1); },
+        newOrder: reset,
+        addCard() { S.earn = "pick"; S.form = S.form && !S.form.key ? S.form : { q: "" }; render(); scrollTop(); },
+        earnMain() { S.earn = "main"; render(); scrollTop(); },
+        pickCard(el) { const k = el.dataset.key; S.form = { q: "", key: k, day: "last", earned: k === "sbi" ? { online: 1550 } : k === "axis" ? { flipkart: 2000, myntra: 500 } : {}, keep: 0, min: 100, err: "" }; S.earn = "form"; render(); scrollTop(); },
+        saveCard() {
+          const f = S.form, c = CARDS[f.key]; f.day = $("fDay").value; f.min = $("fMin").value.trim(); f.keep = $("fKeep") ? $("fKeep").value.trim() : "0";
+          const caps = Object.entries(c.buckets).filter(([k, b]) => b.cap != null); const earned = {}; let err = "";
+          caps.forEach(([k, b]) => { const v = $("fE_" + k).value.trim(); f.earned[k] = v; if (!/^\d+$/.test(v)) err = "Use whole rupees, 0 or more."; else if (Number(v) > b.cap) err = b.label + " can't be more than the " + rs(b.cap) + " cap."; else earned[k] = Number(v); });
+          if (!/^\d+$/.test(f.min) || !/^\d+$/.test(f.keep)) err = "Use whole rupees, 0 or more.";
+          if (err) { f.err = err; render(); return; }
+          S.holders = S.holders.filter(h => h.id !== "B").concat([{ id: "B", name: "You", cardKey: f.key, earned: earned, held: {}, keep: Number(f.keep), min: Number(f.min), available: true, day: f.day }]);
+          S.earn = "main"; S.form = null; if (S.quote && !S.order) runQuote(); render(); scrollTop();
+        },
+        removeCard() { if (live() && S.order.holderId === "B") return; S.holders = S.holders.filter(h => h.id !== "B"); S.ledger = []; S.withdrawn = 0; S.earn = "main"; if (S.quote && !S.order) runQuote(); render(); scrollTop(); },
+        withdraw() { const w = walletAmounts(); if (w.unlocked <= 0) return; S.withdrawn += w.unlocked; render(); $("wMsg").textContent = rs(w.unlocked) + " sent to your bank account (simulated)."; },
+        saveTerms() {
+          const a = $("minPay").value.trim(), b = $("keep") ? $("keep").value.trim() : "0";
+          if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) { $("termsMsg").textContent = "Use whole rupees, 0 or more."; return; }
+          const h = me(); h.min = Number(a); h.keep = Number(b); h.available = $("avail").checked; if (S.quote && !S.order) runQuote(); render(); $("termsMsg").textContent = "Saved. Applies to new requests.";
+        },
+        resetAll() { clearT(); S = fresh(); closeSheet(); render(); scrollTop(); later(500, () => { S.loading = false; if (S.tab === "shop" && S.screen === "home") render(); }); }
+      };
+      document.addEventListener("click", e => {
+        const th = e.target.closest("[data-theme-set]"); if (th) { setTheme(th.dataset.themeSet); return; }
+        if (e.target.id === "scrim") { closeSheet(); return; }
+        const t = e.target.closest("[data-act]"); if (t && !t.disabled && A[t.dataset.act]) { e.preventDefault(); A[t.dataset.act](t); return; }
+        const st = e.target.closest("[data-store]"); if (st) { if (S.store !== st.dataset.store) { S.store = st.dataset.store; S.loading = true; render(); later(550, () => { S.loading = false; if (S.tab === "shop" && S.screen === "home") render(); }); } return; }
+        const ow = e.target.closest("[data-own]"); if (ow) { S.ownId = ow.dataset.own; if (S.sheet === "result") { S.ownOpen = false; runQuote(); refreshSheet(); return; } const n = readPrice(); if (n !== null) S.price = n; render(); return; }
+        const qt = e.target.closest("[data-qtab]"); if (qt && !qt.disabled) { S.qtab = qt.dataset.qtab; render(); return; }
+        const tb = e.target.closest("[data-tab]"); if (tb) go(tb.dataset.tab);
+      });
+      document.addEventListener("input", e => {
+        const id = e.target.id;
+        if (id === "q" || id === "cq") { const pos = e.target.selectionStart; if (id === "q") S.q = e.target.value; else S.form.q = e.target.value; render(); const el = $(id); el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) { } }
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && S.sheet) closeSheet();
+        if (e.key === "Enter" && e.target.id === "price") A.compare();
+        if (e.key === "Enter" && e.target.id === "otp") A.deliver();
+      });
+      try { const t = localStorage.getItem("cr-theme"); if (t && t !== "system") document.documentElement.dataset.theme = t; } catch (e) { }
+      render(); later(700, () => { S.loading = false; render(); });
+      setInterval(tick, 1000);
+    }
+  </script>
+</body>
+
+</html>
